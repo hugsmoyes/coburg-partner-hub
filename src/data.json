@@ -322,12 +322,13 @@
   ["A043", "2026-08-05", "P23", "Call", "Check-in call", "Hugo Moyes", "SAMPLE"]
 ],
 "Packages": [
-  ["package", "price_ex_gst", "inclusions", "source", "is_sample"],
-  ["Ground Partner", "(on request)", "Ground naming rights, signage, digital, hospitality, activation", "Not in public deck; SAMPLE price", "SAMPLE"],
-  ["Platinum Partner", "from 25000", "Broadcast in-vision signage, broadcast-week content, social + EDM, category exclusivity, player content, hospitality at major/broadcast matches, choice of naming right", "2027 Commercial Opportunities deck", "REAL"],
-  ["Gold Partner", "15000", "Website logo, ground signage, social spotlights, EDM, digital content series, memberships, B&F tickets, business lunch, breakfast + Business Connect invites, match/family day activation, 1 free upstairs function room hire", "2027 Commercial Opportunities deck", "REAL"],
-  ["Bronze Partner", "3000-8000", "Website logo, ground signage, social spotlight, memberships, B&F tickets", "Not in public deck; SAMPLE", "SAMPLE"],
-  ["Tailored", "custom", "Built from building blocks; payment plan available", "2027 Commercial Opportunities deck", "REAL"]
+  ["package", "price_ex_gst", "inclusions", "source", "is_sample", "price_label", "max_partners", "min_term_years"],
+  ["Ground Partner", 70000, "Oval naming rights, premium and broadcast signage, digital, hospitality, activation, category exclusivity", "Estimate: not in the public deck", "SAMPLE", "on request (est. $70,000+, includes oval naming)", 1, 3],
+  ["Platinum Partner", 25000, "Broadcast in-vision signage, broadcast-week content, social + EDM, category exclusivity, player content, hospitality at major/broadcast matches, choice of naming right (up to $8k included)", "2027 Commercial Opportunities deck", "REAL", "from $25,000", 4, 2],
+  ["Gold Partner", 15000, "Website logo, ground signage, social spotlights, EDM, digital content series, memberships, B&F tickets, business lunch, breakfast + Business Connect invites, match/family day activation, 1 free upstairs function room hire", "2027 Commercial Opportunities deck", "REAL", "$15,000", 8, 1],
+  ["Bronze Partner", 7500, "Website logo, ground signage, social spotlights, 1 EDM, home game naming rights, player visit, memberships, B&F tickets, business lunch and breakfast invites", "Estimate: Sandringham $7,000, West Perth $7,500", "SAMPLE", "$7,500", 12, 1],
+  ["Partner", 3000, "Website logo, ground signage, social thank-you post, 2 memberships", "Estimate: Sandringham $2,200, Williamstown CYMS $2,500", "SAMPLE", "$3,000", 30, 1],
+  ["Tailored", 3000, "Built from building blocks at rate card prices; payment plan available", "Tailored packages are in the 2027 deck (the $3,000 minimum is an estimate)", "SAMPLE", "from $3,000", "", 1]
 ],
 "Settings": [
   ["key", "value"],
@@ -348,35 +349,49 @@
   ["board_approval_over", 30000],
   ["approval_note", "SAMPLE rule: GM approves every proposal and event budget; the board also signs off when a deal is worth $30,000 or more over its term"],
   ["artwork_deadline", "2027-02-12"],
-  ["approver_name", ""]
+  ["approver_name", ""],
+  ["platinum_naming_allowance", 8000],
+  ["multi_year_discount_2", 5],
+  ["multi_year_discount_3", 10],
+  ["gm_discount_limit", 10],
+  ["rate_card_note", "Prices from the 2027 rate card: Gold and Platinum are published club prices, the rest are estimates"]
 ],
 "Blocks": [
   ["id", "block", "category", "unit_price", "unit", "inclusion_text", "is_sample"],
-  ["B01", "Ground signage", "Signage", 3000, "per sign per season", "Ground signage at Barry Plant Park for every home game", "SAMPLE"],
-  ["B02", "Jumper sleeve logo", "Signage", 6000, "per season", "Logo on the playing jumper sleeve for every match", "SAMPLE"],
-  ["B03", "Social media spotlight", "Digital", 500, "per post", "Dedicated partner spotlight post across club socials", "SAMPLE"],
-  ["B04", "Dedicated EDM", "Digital", 750, "per send", "Dedicated email to the club's supporter database", "SAMPLE"],
+  ["B01", "Ground signage", "Signage", 3000, "per board per season", "Ground signage at Barry Plant Park for every home game", "SAMPLE"],
+  ["B02", "Jumper sleeve logo", "Signage", 5000, "per season", "Logo on the playing jumper sleeve for every match", "SAMPLE"],
+  ["B16", "Ground signage board (premium position)", "Signage", 5000, "per board per season", "Premium-position ground signage facing the main crowd area", "SAMPLE"],
+  ["B17", "Broadcast in-vision signage", "Signage", 7000, "per board per season", "In-vision signage in camera view for every broadcast and livestreamed home game", "SAMPLE"],
+  ["B18", "Playing shorts logo", "Signage", 4000, "per season", "Logo on the playing shorts for every match", "SAMPLE"],
+  ["B19", "Warm-up top logo", "Signage", 4000, "per season", "Logo on the players' warm-up tops", "SAMPLE"],
+  ["B03", "Social media spotlight", "Digital", 350, "per post", "Dedicated partner spotlight post across club socials", "SAMPLE"],
+  ["B04", "Dedicated EDM", "Digital", 600, "per send", "Dedicated email to the club's supporter database", "SAMPLE"],
   ["B05", "Digital content series", "Digital", 2500, "per series", "Branded digital content series built around your business", "SAMPLE"],
+  ["B15", "Website partner listing", "Digital", 0, "included", "Logo and listing on the club website partner page", "SAMPLE"],
+  ["B10", "Match day activation", "Activation", 1500, "per home game", "A match day activation for your brand at a home game", "SAMPLE"],
+  ["B11", "Family day activation", "Activation", 1500, "per stall", "An activation at the club's family day", "SAMPLE"],
+  ["B12", "Function room hire", "Activation", 800, "per event", "Use of the Parkview function room for one evening event (excludes catering and cleaning)", "SAMPLE"],
+  ["B13", "Player talk to your staff", "Activation", 500, "per visit", "A player visit and talk to your staff", "SAMPLE"],
+  ["B20", "Home game naming rights", "Activation", 2500, "per home game", "Naming rights to one home game: PA, socials, match day program", "SAMPLE"],
   ["B06", "Club membership", "Hospitality", 150, "per member", "Club memberships for your team", "SAMPLE"],
   ["B07", "Best & Fairest ticket", "Hospitality", 120, "per ticket", "Tickets to the Jim Sullivan Best & Fairest night", "SAMPLE"],
   ["B08", "Business lunch ticket", "Hospitality", 150, "per ticket", "Tickets to the Coburg business lunch", "SAMPLE"],
   ["B09", "Business breakfast & Business Connect", "Hospitality", 100, "per person", "Invitations to the Coburg business breakfast and Coburg Business Connect", "SAMPLE"],
-  ["B10", "Match day activation", "Activation", 1500, "per activation", "A match day activation for your brand at a home game", "SAMPLE"],
-  ["B11", "Family day activation", "Activation", 1500, "per activation", "An activation at the club's family day", "SAMPLE"],
-  ["B12", "Function room hire", "Activation", 1000, "per event", "Use of the upstairs function room for one event (excludes cleaning and catering)", "SAMPLE"],
-  ["B13", "Player talk to your staff", "Activation", 500, "per visit", "A player visit and talk to your staff", "SAMPLE"],
+  ["B22", "Business Network membership", "Hospitality", 750, "per year", "Coburg Business Network: listing, 4 networking events, partner offers", "SAMPLE"],
   ["B14", "Community program partner", "Community", 2500, "per season", "Naming on a club community program", "SAMPLE"],
-  ["B15", "Website partner listing", "Digital", 0, "included", "Logo and listing on the club website partner page", "SAMPLE"]
+  ["B21", "Player sponsorship", "Community", 500, "per player", "Sponsor a VFL player for the season: name on the player profile, signed guernsey, season launch ticket", "SAMPLE"]
 ],
 "NamingRights": [
   ["id", "naming_right", "price_per_season", "status", "holder_partner_id", "is_sample", "season"],
   ["N01", "Oval naming rights", 60000, "Sold", "P01", "SAMPLE", "2027"],
   ["N02", "Front of jumper", 40000, "Available", "", "SAMPLE", "2027"],
   ["N03", "Back of jumper", 20000, "Sold", "P03", "SAMPLE", "2027"],
-  ["N04", "The race", 8000, "Available", "", "SAMPLE", "2027"],
-  ["N05", "Function room", 10000, "Available", "", "SAMPLE", "2027"],
+  ["N04", "The race", 6000, "Available", "", "SAMPLE", "2027"],
+  ["N05", "Function room (Parkview)", 10000, "Available", "", "SAMPLE", "2027"],
   ["N06", "Change room", 6000, "Available", "", "SAMPLE", "2027"],
-  ["N07", "Coaches box", 5000, "Available", "", "SAMPLE", "2027"]
+  ["N07", "Coaches box", 5000, "Available", "", "SAMPLE", "2027"],
+  ["N08", "Family day presenting partner", 5000, "Available", "", "SAMPLE", "2027"],
+  ["N09", "Best & Fairest night presenting partner", 6000, "Available", "", "SAMPLE", "2027"]
 ],
 "Proposals": [
   ["id", "date", "partner_id", "partner_name", "package", "naming_right_id", "items", "discount_pct", "term_years", "payment_plan", "total_per_season_ex_gst", "status", "doc_url", "by", "approval", "approved_date"],
@@ -410,18 +425,22 @@
 ],
 "Inventory": [
   ["id", "item", "category", "unit", "capacity", "rate_card_price", "block_id", "notes", "is_sample"],
-  ["I01", "Ground signage boards", "Signage", "board per season", 40, 3000, "B01", "Fence boards around the oval", "SAMPLE"],
-  ["I02", "Broadcast in-vision signage", "Signage", "board per season", 4, 8000, "", "Boards in camera view for broadcast games", "SAMPLE"],
-  ["I03", "Jumper sleeve logo", "Signage", "per season", 2, 6000, "B02", "Left and right sleeve", "SAMPLE"],
-  ["I04", "Social media spotlight", "Digital", "post", 60, 500, "B03", "About 2 a week across the season", "SAMPLE"],
-  ["I05", "Dedicated EDM", "Digital", "send", 20, 750, "B04", "Max 2 partner EDMs a month to protect open rates", "SAMPLE"],
+  ["I01", "Ground signage board (standard)", "Signage", "board per season", 40, 3000, "B01", "Fence boards around the oval", "SAMPLE"],
+  ["I02", "Broadcast in-vision signage", "Signage", "board per season", 4, 7000, "B17", "Boards in camera view for broadcast games", "SAMPLE"],
+  ["I03", "Jumper sleeve logo", "Signage", "per season", 2, 5000, "B02", "Left and right sleeve", "SAMPLE"],
+  ["I04", "Social media spotlight", "Digital", "post", 60, 350, "B03", "About 2 a week across the season", "SAMPLE"],
+  ["I05", "Dedicated EDM", "Digital", "send", 20, 600, "B04", "Max 2 partner EDMs a month to protect open rates", "SAMPLE"],
   ["I06", "Digital content series", "Digital", "series", 4, 2500, "B05", "Limited by media team time", "SAMPLE"],
-  ["I07", "Match day activation", "Activation", "home game", 9, 1500, "B10", "One partner activation per home game", "SAMPLE"],
+  ["I07", "Match day activation", "Activation", "home game", 10, 1500, "B10", "One partner activation per home game", "SAMPLE"],
   ["I08", "Family day activation", "Activation", "stall", 6, 1500, "B11", "Family day, Rd 5", "SAMPLE"],
-  ["I09", "Function room hire", "Activation", "event", 12, 1000, "B12", "Parkview room, 100 seats", "SAMPLE"],
+  ["I09", "Function room hire", "Activation", "event", 12, 800, "B12", "Parkview room, 100 seats", "SAMPLE"],
   ["I10", "Best & Fairest table (10 seats)", "Hospitality", "table", 20, 1200, "B07", "Partner tables at the B&F night", "SAMPLE"],
   ["I11", "Business lunch table (10 seats)", "Hospitality", "table", 12, 1500, "B08", "Business lunch, Fri 14 May", "SAMPLE"],
-  ["I12", "Player visit to partner staff", "Activation", "visit", 12, 500, "B13", "Needs football dept sign-off", "SAMPLE"]
+  ["I12", "Player visit to partner staff", "Activation", "visit", 12, 500, "B13", "Needs football dept sign-off", "SAMPLE"],
+  ["I13", "Ground signage board (premium position)", "Signage", "board per season", 8, 5000, "B16", "Boards facing the main crowd area", "SAMPLE"],
+  ["I14", "Playing shorts logo", "Signage", "per season", 1, 4000, "B18", "One logo spot", "SAMPLE"],
+  ["I15", "Warm-up top logo", "Signage", "per season", 1, 4000, "B19", "Players' warm-up tops", "SAMPLE"],
+  ["I16", "Home game naming rights", "Activation", "home game", 10, 2500, "B20", "One per home game: PA, socials, match day program", "SAMPLE"]
 ],
 "PackageItems": [
   ["package", "item", "category", "qty", "due", "inventory_id", "owner_role", "is_sample"],
@@ -459,7 +478,10 @@
   ["Platinum", "End of season report sent", "Reporting", 1, "2027-10-15", "", "Commercial", "SAMPLE"],
   ["Gold", "End of season report sent", "Reporting", 1, "2027-10-15", "", "Commercial", "SAMPLE"],
   ["Bronze", "End of season report sent", "Reporting", 1, "2027-10-15", "", "Commercial", "SAMPLE"],
-  ["Partner", "End of season report sent", "Reporting", 1, "2027-10-15", "", "Commercial", "SAMPLE"]
+  ["Partner", "End of season report sent", "Reporting", 1, "2027-10-15", "", "Commercial", "SAMPLE"],
+  ["Bronze", "Dedicated EDM", "Digital", 1, "2027-06-15", "I05", "Digital & media", "SAMPLE"],
+  ["Bronze", "Home game naming rights", "Activation", 1, "home game", "I16", "Events", "SAMPLE"],
+  ["Partner", "Ground signage installed", "Signage", 1, "Rd 1", "I01", "Ground ops", "SAMPLE"]
 ],
 "Invoices": [
   ["id", "partner_id", "invoice_no", "issued", "due", "amount_ex_gst", "status", "season", "instalment", "paid_date", "proposal_id", "notes", "is_sample"],

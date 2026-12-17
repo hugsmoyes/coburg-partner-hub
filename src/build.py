@@ -9,6 +9,7 @@ Sources (all in src/):
   hub.html     the Ops Hub page (staff): sponsors, events, room hire, reports
   portal.html  the Partner Portal page (what a sponsor sees)
   crest.b64    the club crest as a data URI
+  favicon.b64  a 64px square crest for the browser tab icon (favicon.png and apple-touch-icon.png sit at the root)
 
 The demo pages carry the sample data inside them and save nothing. The live version reads the
 Google Sheet named in the config file, which is kept outside this public repo:
@@ -78,12 +79,13 @@ def portal_data(data):
 
 
 def hub_page(data, crest, cfg, mode):
-    return (read("hub.html").replace("__MODE__", mode).replace("__CREST__", crest)
+    return (read("hub.html").replace("__MODE__", mode).replace("__CREST__", crest).replace("__FAVICON__", read("favicon.b64").strip())
             .replace("__CONFIG__", script_json(cfg)).replace("__DATA__", script_json(data)))
 
 
 REDIRECT = """<!DOCTYPE html>
 <html lang="en-AU"><head><meta charset="utf-8"><title>Coburg FC Ops Hub</title>
+<link rel="icon" type="image/png" href="../favicon.png">
 <meta http-equiv="refresh" content="0; url=../#calendar">
 <script>location.replace("../"+(location.hash&&location.hash!=="#week"?location.hash.replace(/^#reports$/,"#ereports"):"#calendar"))</script></head>
 <body><p>The Events &amp; Functions Hub is now part of the <a href="../#calendar">Coburg FC Ops Hub</a>.</p></body></html>
@@ -95,7 +97,7 @@ def main():
     crest = read("crest.b64").strip()
     write(os.path.join(ROOT, "index.html"), hub_page(data, crest, DEMO, "demo"))
     write(os.path.join(ROOT, "events", "index.html"), REDIRECT)
-    portal = read("portal.html").replace("__CREST__", crest).replace("__DATA__", script_json(portal_data(data)))
+    portal = read("portal.html").replace("__CREST__", crest).replace("__FAVICON__", read("favicon.b64").strip()).replace("__DATA__", script_json(portal_data(data)))
     write(os.path.join(ROOT, "portal", "index.html"), portal)
     if "--live" in sys.argv:
         i = sys.argv.index("--live")

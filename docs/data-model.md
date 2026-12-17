@@ -125,10 +125,12 @@ What each package delivers; the template for season setup.
 `round, date, opponent, home_away, venue, broadcast (Yes/blank), notes, is_sample`. The 2027 fixture is not released yet: these rows are SAMPLE.
 
 ### Packages, Blocks, NamingRights, Settings
-- Packages: `package, price_ex_gst, inclusions, source, is_sample`
+- Packages: `package, price_ex_gst, inclusions, source, is_sample, price_label, max_partners, min_term_years`. Every package with a numeric price (except Ground) appears in the proposal builder; `price_label` is how the price is quoted (e.g. "from $25,000").
 - Blocks: `id, block, category, unit_price, unit, inclusion_text, is_sample`
 - NamingRights: `id, naming_right, price_per_season, status (Available, Held, Sold), holder_partner_id, is_sample, season`
-- Settings (key/value): `season, today_override, revenue_target_2027, new_partner_target, renewal_window_days, blocked_industries, exclusive_tiers, fixture_note, season_start, board_approval_over, approval_note, artwork_deadline (used in the artwork request email), approver_name (used to address budget approval emails; blank = "General Manager")`
+- Settings (key/value): `season, today_override, revenue_target_2027, new_partner_target, renewal_window_days, blocked_industries, exclusive_tiers, fixture_note, season_start, board_approval_over, approval_note, artwork_deadline (used in the artwork request email), approver_name (used to address budget approval emails; blank = "General Manager"), platinum_naming_allowance (value of the naming right included in Platinum; a larger one is charged the difference), multi_year_discount_2 and multi_year_discount_3 (percent off filled in when a 2- or 3-season term is picked), gm_discount_limit (percent; a bigger discount shows a warning), rate_card_note`
+
+Prices in Packages, Blocks, Inventory and NamingRights follow the 2027 rate card (a separate Google Sheet). Only the Gold and Platinum prices are published club prices; the rest are estimates.
 
 ### Contacts
 `id (C001…), partner_id, name, role (Decision maker, Marketing, Accounts, Other), email, phone, notes, is_sample`
