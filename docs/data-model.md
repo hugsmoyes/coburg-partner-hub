@@ -47,6 +47,8 @@ One row per partner (current, lapsed or newly won).
 | next_action, next_action_date | the follow-up |
 | notes | internal only (never shown in the portal) |
 | is_sample | SAMPLE or blank |
+| contact_phone | main contact's phone (sample numbers use the reserved fictional range (03) 5550 xxxx) |
+| contract_url | link to the signed agreement (https only) |
 
 `renewal_stage`, health and `notes` are internal: the portal never shows them.
 
@@ -103,7 +105,9 @@ New-business pipeline (target: 10+ new partners a year).
 The hub flags a prospect when its industry is in `Settings.blocked_industries` (club policy: no gambling) or matches a partner whose tier is in `Settings.exclusive_tiers`.
 
 ### Proposals
-`id (PR0001…), date, partner_id, partner_name, package, naming_right_id, items ("1× Block name; 2× Block name"), discount_pct, term_years, payment_plan (Upfront, 2 instalments, 4 instalments), total_per_season_ex_gst, status (Draft, Sent, Signed, Declined), doc_url, by`
+`id (PR0001…), date, partner_id, partner_name, package, naming_right_id, items ("1× Block name; 2× Block name"), discount_pct, term_years, payment_plan (Upfront, 2 instalments, 4 instalments), total_per_season_ex_gst, status (Draft, Awaiting approval, Approved, Sent, Signed, Declined), doc_url, by, approval (GM, or GM and board), approved_date`
+
+**Approval step.** Saving a proposal sets it to Awaiting approval; it can't be marked Sent or Signed until it is Approved. `approval` is "GM and board" when per-season value × term is at or above Settings `board_approval_over`, otherwise "GM". Marking it Sent moves the partner to Proposal sent and logs the contact.
 
 Marking a proposal **Signed** sets up the season: creates Deliverables (from PackageItems + the blocks in `items`), schedules Invoices, sets contract dates and stage, and marks the naming right Sold.
 
@@ -124,7 +128,12 @@ What each package delivers; the template for season setup.
 - Packages: `package, price_ex_gst, inclusions, source, is_sample`
 - Blocks: `id, block, category, unit_price, unit, inclusion_text, is_sample`
 - NamingRights: `id, naming_right, price_per_season, status (Available, Held, Sold), holder_partner_id, is_sample, season`
-- Settings (key/value): `season, today_override, revenue_target_2027, new_partner_target, renewal_window_days, blocked_industries, exclusive_tiers, fixture_note, season_start`
+- Settings (key/value): `season, today_override, revenue_target_2027, new_partner_target, renewal_window_days, blocked_industries, exclusive_tiers, fixture_note, season_start, board_approval_over, approval_note, artwork_deadline (used in the artwork request email), approver_name (used to address budget approval emails; blank = "General Manager")`
+
+### Contacts
+`id (C001…), partner_id, name, role (Decision maker, Marketing, Accounts, Other), email, phone, notes, is_sample`
+
+Extra people at a partner beyond the main contact on Partners. Email drafts go to the Marketing contact for artwork and the Accounts contact for invoices when one exists, otherwise to the main contact. Internal only: not sent to the portal.
 
 ## Partner Portal tabs
 
@@ -159,6 +168,8 @@ The portal's columns come first (`id, event, date, time, venue, rsvp_by, descrip
 | template | which TaskTemplates checklist it was built from |
 | partner_id | presenting / naming partner → Partners.id |
 | debrief | what worked and what to change next time |
+| budget_approval | Not sent, Awaiting approval, Approved. The GM signs off every event budget before money is committed |
+| budget_approval_date | date sent for approval, or date approved |
 
 ### RSVPs (shared with the Partner Portal)
 `id, event_id, partner_id, allocation, status (Awaiting reply, Attending, Declined), guests, names, dietary, responded, is_sample`

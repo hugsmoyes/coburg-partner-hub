@@ -194,7 +194,10 @@ nav.sub{background:var(--card);border-bottom:1px solid var(--line)}
 nav.sub a{color:var(--ink);text-transform:none;font:500 15px Roboto;padding:11px 12px}
 nav.sub a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 nav[hidden]{display:none}
-.ty.Follow{background:light-dark(#eef0f4,#202a3f)}.ty.Room{background:light-dark(#fff3df,#3a2a12)}
+.ty.Follow{background:light-dark(#eef0f4,#202a3f)}.ty.Approval{background:light-dark(#fff0c2,#3a3212)}
+.ty.Proposal{background:light-dark(#e8f5ec,#16301f)}
+.appr{border-left:5px solid var(--warn)}.appr.ok{border-left-color:var(--ok,#1e7b3c)}.appr.wait{border-left-color:var(--red)}
+.ty.Room{background:light-dark(#fff3df,#3a2a12)}
 .tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
 .tk{display:block;background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--navy2);border-radius:6px;padding:12px 14px;text-decoration:none}
 a.tk:hover{border-color:var(--navy2)}
@@ -301,7 +304,7 @@ a.tk:hover{border-color:var(--navy2)}
 </form>
 <div>
 <div class="tot" id="tot"></div>
-<div class="acts"><button class="btn" type="button" id="pdoc" data-live hidden>Create Google Doc</button><button class="btn btn2" type="button" id="psave">Save proposal</button><button class="btn btn3" type="button" id="pcopy">Copy text</button></div>
+<div class="acts"><button class="btn" type="button" id="pdoc" data-live hidden>Create Google Doc</button><button class="btn btn2" type="button" id="psave">Save and send for approval</button><button class="btn btn3" type="button" id="pcopy">Copy text</button></div>
 <p class="note" id="pmsg" role="status"></p>
 <article class="doc" id="doc"></article>
 </div></div>
@@ -415,7 +418,7 @@ a.tk:hover{border-color:var(--navy2)}
 /* ---------- Ops Hub core: shared data, sheet writes, routing, Home ---------- */
 window.OPS=(()=>{
 const CFG=JSON.parse(document.getElementById("cfg").textContent);
-const O={SHEET:CFG.sheet||"",SV:"Google Sheets",FOLDER:CFG.folder||"",live:false,mcp:null,HDR:{},raw:null,
+const O={CFG,SHEET:CFG.sheet||"",SV:"Google Sheets",FOLDER:CFG.folder||"",live:false,mcp:null,HDR:{},raw:null,
  ANCHOR:"2026-12-17",demoNote:" (demo: shown here only, not saved)."};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -500,14 +503,15 @@ O.home=()=>{if(!O.hub||!O.ev||!O.ev.S.Events||!$("#hm"))return;
  const od=O.hub.S.Invoices.filter(v=>v._eff==="Overdue"),next=O.ev.S.Events.find(e=>days(e.date)>=0&&e.status!=="Cancelled");
  $("#hm-k").innerHTML=[[String(late),"overdue or due today",late?"red":""],[String(wk),"due in the next 7 days"],[money(od.reduce((a,v)=>a+v._inc,0)),`overdue sponsor invoices (${od.length})`,od.length?"red":""],
   [next?when(days(next.date)):"–",next?"next event: "+next.event:"no events booked"]].map(k=>`<div class="k ${k[2]||""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
- $("#hm-f").innerHTML=["All","Sponsors","Events"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f} · ${f==="All"?HL.length:HL.filter(x=>x.area===f).length}</button>`).join("");
- const F=HL.filter(x=>hf==="All"||x.area===hf);
+ const hfOk=(x,f)=>f==="All"||(f==="Approvals"?x.ty==="Approval":x.area===f);
+ $("#hm-f").innerHTML=["All","Sponsors","Events","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
+ const F=HL.filter(x=>hfOk(x,hf));
  const G=[["Overdue",x=>x.n<0,"late"],["Today",x=>x.n===0,"late"],["Next 7 days",x=>x.n>0&&x.n<=7],["The week after",x=>x.n>7]];
  $("#hm").innerHTML=G.map(([g,f,c])=>{const L=F.filter(f);if(!L.length)return"";
   return `<div class="wk-g"><h3 class="${c||""}">${g} · ${L.length}</h3><div class="list">${L.map(x=>`<div class="task"><span class="ty ${esc(x.ty.split(/[- ]/)[0])}">${esc(x.ty)}</span><div class="tx">${x.html}<div class="note" style="margin:0">${x.sub}</div></div><span class="when ${x.n<0?"over":""}">${x.n<0?when(x.n):esc(fmt(x.d))}</span><span class="ac">${x.act}</span></div>`).join("")}</div></div>`}).join("")
   ||`<p class="note">Nothing due in the next 14 days.</p>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hf]");if(b){hf=b.dataset.hf;O.home();return}
- if(e.target.closest("#hm-copy")){const F=HL.filter(x=>hf==="All"||x.area===hf);
+ if(e.target.closest("#hm-copy")){const F=HL.filter(x=>hf==="All"||(hf==="Approvals"?x.ty==="Approval":x.area===hf));
   const txt=`Coburg FC ops: what's due, week of ${today.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})}\n\n`+F.map(x=>`- ${x.n<0?"OVERDUE ":""}${fmt(x.d)}: ${x.plain} [${x.area}]`).join("\n");
   navigator.clipboard?.writeText(txt).then(()=>O.toast("List copied."),()=>O.toast("Copy was blocked by the browser."))}});
 
@@ -518,7 +522,7 @@ const TK=[["Sponsor portal","What a sponsor sees: their package, deliverables, a
  ["Sponsor email templates","Renewal, welcome, artwork and RSVP emails ready to personalise.",L.templates],
  ["2027 club calendar","Fixture, functions, room hire, sponsor deadlines and public holidays.","#calendar"],
  ["How the data fits together","Every tab and column the hub reads, for whoever looks after the Sheet.",L.datamodel]];
-O.toolkit=()=>{const t=$("#toolkit");if(t)t.innerHTML=TK.map(([n,d,u])=>u?`<a class="tk" href="${esc(u)}"${/^https?:/.test(u)?' target="_blank" rel="noopener"':""}><strong>${esc(n)}</strong><span>${esc(d)}</span></a>`:`<div class="tk soon"><strong>${esc(n)}</strong><span>${esc(d)}</span><em>Coming soon</em></div>`).join("")};
+O.toolkit=()=>{const t=$("#toolkit");if(t)t.innerHTML=TK.map(([n,d,u])=>u?`<a class="tk" href="${esc(u)}"${/^https?:/.test(u)?' target="_blank" rel="noopener"':""}><strong>${esc(n)}</strong><span>${esc(d)}</span></a>`:`<div class="tk soon"><strong>${esc(n)}</strong><span>${esc(d)}</span><em>${O.live?"Coming soon":"Staff version only"}</em></div>`).join("")};
 
 /* partner drawer: their event invitations and room bookings */
 O.partnerEvents=id=>{const S=O.ev&&O.ev.S;if(!S||!S.RSVPs)return"";
@@ -551,9 +555,10 @@ return O})();
 const SHEET=OPS.SHEET,SV=OPS.SV,FOLDER=OPS.FOLDER;
 const STAGES=["Not started","Contacted","Meeting booked","Proposal sent","Negotiating","At risk","Renewed","Lost"];
 const OPEN=["Not started","Contacted","Meeting booked","Proposal sent","Negotiating"];
+const PSTAT=["Draft","Awaiting approval","Approved","Sent","Signed","Declined"];
 const XST=["Identified","Approached","Meeting booked","Proposal sent","Won","Not now"];
 const OWNERS=["Commercial","Events","Digital & media","Ground ops","Finance"];
-const TABS={Partners:"A1:Z1000",Deliverables:"A1:Z5000",Activity:"A1:J5000",Packages:"A1:E100",Settings:"A1:B100",Blocks:"A1:G200",NamingRights:"A1:H100",Proposals:"A1:P2000",Fixtures:"A1:H100",Inventory:"A1:I200",PackageItems:"A1:H300",Invoices:"A1:M3000",Prospects:"A1:Z1000"};
+const TABS={Partners:"A1:Z1000",Deliverables:"A1:Z5000",Activity:"A1:J5000",Packages:"A1:E100",Settings:"A1:B100",Blocks:"A1:G200",NamingRights:"A1:H100",Proposals:"A1:P2000",Fixtures:"A1:H100",Inventory:"A1:I200",PackageItems:"A1:H300",Invoices:"A1:M3000",Prospects:"A1:Z1000",Contacts:"A1:H2000"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(String(v??"").replace(/[$,\s]/g,""));return isNaN(n)?0:n};
@@ -578,7 +583,7 @@ const nameOf=id=>{const p=S.Partners.find(x=>x.id===id);if(p)return p.partner;co
 const P_=id=>S.Partners.find(x=>x.id===id);
 
 /* ---------- load + derive ---------- */
-function load(raw){S={};for(const t in TABS){S[t]=toObjs(raw[t]);HDR[t]=(raw[t]&&raw[t][0]||[]).map(x=>String(x).trim())}
+function load(raw){S={};for(const t in TABS){S[t]=raw[t]?toObjs(raw[t]):[];HDR[t]=(raw[t]&&raw[t][0]||[]).map(x=>String(x).trim())}
  S.set={};for(const r of S.Settings)S.set[r.key]=r.value;
  if(S.set.today_override&&pd(S.set.today_override)){today=pd(S.set.today_override)}
  SEASON=String(S.set.season||"2027");PREV=String(+SEASON-1);
@@ -616,6 +621,9 @@ let wkOwner="";
 function tasks(){const T=[],H=14;
  for(const p of S.Partners){const n=days(p.next_action_date);if(p.renewal_stage!=="Lost"&&n!==null&&n<=H)T.push({k:"Follow-up",n,d:p.next_action_date,title:p.partner,sub:p.next_action,owner:"Commercial",open:`data-id="${esc(p.id)}"`,acts:[["Log contact",`data-id="${esc(p.id)}"`]]})}
  for(const x of S.Prospects){const n=days(x.next_action_date);if(!["Won","Not now"].includes(x.stage)&&n!==null&&n<=H)T.push({k:"Prospect",n,d:x.next_action_date,title:x.business,sub:x.next_action+(x._flag&&!x._soft?" · "+x._flag:""),owner:"Commercial",open:`data-x="${esc(x.id)}"`,acts:[["Open",`data-x="${esc(x.id)}"`]]})}
+ for(const r of S.Proposals){const pid=r.partner_id;
+  if(r.status==="Awaiting approval"){const dd=addD(r.date,2);T.push({k:"Approval",n:days(dd),d:dd,title:r.partner_name,sub:`${r.package} proposal, ${money(num(r.total_per_season_ex_gst))} per season for ${r.term_years} yr · needs ${r.approval||"GM"} approval`,owner:"GM",open:`data-id="${esc(pid)}"`,acts:[["Approve",`data-papp="${esc(r.id)}"`,1]]})}
+  else if(r.status==="Approved")T.push({k:"Proposal",n:0,d:iso(today),title:r.partner_name,sub:`Approved${r.approved_date?" "+fmt(r.approved_date):""}: send the ${r.package} proposal`,owner:"Commercial",open:`data-id="${esc(pid)}"`,acts:[["Mark sent",`data-psent="${esc(r.id)}"`,1]]})}
  for(const d of S.Deliverables){if(String(d.season)!==SEASON||d.status==="Done"||d.status==="Missed")continue;const n=days(d.due_date);if(n!==null&&n<=H)T.push({k:"Deliverable",n,d:d.due_date,title:nameOf(d.partner_id),sub:d.deliverable+(d.round?" · "+d.round:""),owner:d.owner||"Commercial",open:`data-id="${esc(d.partner_id)}"`,acts:[["Done",`data-act="ddone" data-k="${esc(d.id)}"`,1]]})}
  for(const v of S.Invoices){const nm=nameOf(v.partner_id),amt=money(v._inc)+" inc GST";
   if(v._eff==="Overdue")T.push({k:"Invoice",n:days(v.due),d:v.due,title:nm,sub:`Overdue: ${v.invoice_no||"invoice"} ${amt} (${v.instalment})`,owner:"Finance",open:`data-id="${esc(v.partner_id)}"`,acts:[["Chased",`data-act="chase" data-k="${esc(v.id)}"`],["Paid",`data-act="vpaid" data-k="${esc(v.id)}"`,1]]});
@@ -704,13 +712,16 @@ function openP(id){const p=P_(id);if(!p)return;
  const acts=S.Activity.filter(a=>a.partner_id===id).sort((a,b)=>pd(b.date)-pd(a.date)),props=S.Proposals.filter(r=>r.partner_id===id);
  const dn=p._dlNow.filter(d=>d.status==="Done").length;
  showPanel(ph(p.partner,`${esc(p.tier)} partner · ${esc(p.industry)}`)+`<div class="pb">
- <div class="box"><h4>Renewal</h4><dl><dt>Stage</dt><dd>${esc(p.renewal_stage)}</dd><dt>Health</dt><dd>${hbadge(p._h)}${why(p)?`<br><span class="note">${esc(why(p))}</span>`:""}</dd><dt>${PREV} value</dt><dd>${num(p.value_2026)?money(num(p.value_2026)):"–"}</dd><dt>${SEASON} value</dt><dd>${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</dd><dt>Contract</dt><dd>${esc(fmtY(p.contract_start))} to ${esc(fmtY(p.contract_end))}</dd><dt>Owner</dt><dd>${esc(p.relationship_owner)}</dd><dt>Contact</dt><dd>${esc(p.contact_name)}<br><span class="note">${esc(p.contact_email)}</span></dd><dt>Last contact</dt><dd>${p.last_contact?`${esc(fmtY(p.last_contact))} (${p._since} days ago)`:"Never"}</dd></dl>
+ <div class="box"><h4>Renewal</h4><dl><dt>Stage</dt><dd>${esc(p.renewal_stage)}</dd><dt>Health</dt><dd>${hbadge(p._h)}${why(p)?`<br><span class="note">${esc(why(p))}</span>`:""}</dd><dt>${PREV} value</dt><dd>${num(p.value_2026)?money(num(p.value_2026)):"–"}</dd><dt>${SEASON} value</dt><dd>${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</dd><dt>Contract</dt><dd>${esc(fmtY(p.contract_start))} to ${esc(fmtY(p.contract_end))}</dd><dt>Owner</dt><dd>${esc(p.relationship_owner)}</dd><dt>Agreement</dt><dd>${/^https:\/\//.test(p.contract_url)?`<a href="${esc(p.contract_url)}" target="_blank" rel="noopener">Signed agreement</a>`:"<span class='note'>No link saved</span>"}</dd><dt>Last contact</dt><dd>${p.last_contact?`${esc(fmtY(p.last_contact))} (${p._since} days ago)`:"Never"}</dd></dl>
  <div class="acts">${p._needsSetup?`<button class="btn" type="button" data-act="setup" data-k="${esc(p.id)}">Set up ${SEASON} season</button>`:""}<button class="btn btn3" type="button" data-act="report" data-k="${esc(p.id)}">${PREV} season report</button><button class="btn btn3" type="button" data-act="propfor" data-k="${esc(p.id)}">Build proposal</button></div></div>
+ ${contactsBox(p)}
+ ${emailBox(p)}
  ${OPS.partnerEvents(id)}
  <form class="box" id="fs"><h4>Update renewal</h4>
  <label>Stage<select id="st">${STAGES.map(s=>`<option ${s===p.renewal_stage?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
  <label>Next action<input id="na" value="${esc(p.next_action)}"></label>
  <label>Next action date<input id="nd" type="date" value="${p.next_action_date&&pd(p.next_action_date)?iso(pd(p.next_action_date)):""}"></label>
+ <label>Signed agreement link<input id="cu" type="url" placeholder="https://" value="${esc(p.contract_url)}"></label>
  <button class="btn btn2" type="submit">Save renewal</button><p class="note">Setting the stage to Renewed offers to set up the season.</p></form>
  <form class="box" id="fa"><h4>Log contact</h4>
  <label>Type<select id="at"><option>Call</option><option>Email</option><option>Meeting</option><option>Proposal sent</option><option>Note</option></select></label>
@@ -719,7 +730,7 @@ function openP(id){const p=P_(id);if(!p)return;
  <button class="btn" type="submit">Add to log</button></form>
  ${p._dlNow.length||p._inv.length?`<div class="box"><h4>${SEASON} season · ${dn} of ${p._dlNow.length} delivered</h4>${p._dlNow.map(d=>`<div class="del"><span class="st-${esc(d.status).replace(/\s/g,"")}">${esc(d.deliverable)}<br><span class="note">${esc(fmt(d.due_date))}${d.round?" · "+esc(d.round):""} · ${esc(d.owner)}</span></span><select data-dst="${esc(d.id)}" aria-label="Status of ${esc(d.deliverable)}">${["Scheduled","Due","Done","Missed","Not started"].map(s=>`<option ${s===d.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")}</div>`:""}
  ${p._inv.length?`<div class="box"><h4>Invoices</h4>${p._inv.sort((a,b)=>pd(a.due)-pd(b.due)).map(v=>`<div class="del"><span>${esc(v.season)} · ${esc(v.instalment)} · ${money(v._inc)} inc GST<br><span class="note ${v._eff==="Overdue"?"over":""}">${esc(v._eff)} · due ${esc(fmtY(v.due))}${v.invoice_no?" · "+esc(v.invoice_no):""}</span></span>${invActs(v)}</div>`).join("")}</div>`:""}
- ${props.length?`<div class="box"><h4>Proposals</h4>${props.map(r=>`<div class="del"><span>${esc(fmtY(r.date))} · ${esc(r.package)} · ${money(num(r.total_per_season_ex_gst))}/season · ${esc(r.term_years)} yr<br><span class="note">${esc(r.status)}</span></span></div>`).join("")}</div>`:""}
+ ${props.length?`<div class="box"><h4>Proposals</h4>${props.map(r=>`<div class="del"><span>${esc(fmtY(r.date))} · ${esc(r.package)} · ${money(num(r.total_per_season_ex_gst))}/season · ${esc(r.term_years)} yr<br><span class="note">${esc(r.status)}${r.status==="Awaiting approval"?" ("+esc(r.approval||"GM")+")":r.approved_date?" · approved "+esc(fmtY(r.approved_date)):""}</span></span></div>`).join("")}</div>`:""}
  <div class="box"><h4>${PREV} deliverables · ${p._done} of ${p._dl.length} done</h4>${p._dl.map(d=>`<div class="del"><span class="st-${esc(d.status).replace(/\s/g,"")}">${esc(d.deliverable)}</span><select data-dst="${esc(d.id)}" aria-label="Status of ${esc(d.deliverable)}">${["Done","Due","Missed","Not started"].map(s=>`<option ${s===d.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"<p class='note'>No deliverables recorded.</p>"}</div>
  <div class="box"><h4>History</h4>${acts.map(a=>`<div class="del"><span><strong>${esc(fmtY(a.date))}</strong> · ${esc(a.type)}<br>${esc(a.summary)} <span class="note">· ${esc(a.by)}</span></span></div>`).join("")||"<p class='note'>No contact logged yet.</p>"}</div>
  </div>`,{t:"p",id})}
@@ -830,7 +841,8 @@ document.addEventListener("click",e=>{const t=e.target;if(t.id==="drawer"||t.id=
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeP();if(e.key==="Enter"&&e.target.matches("tr[data-id]"))openP(e.target.dataset.id)});
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,b=f.querySelector("button[type=submit],button:not([type])");
  if(f.id==="fs"){const p=P_(open.id),st=$("#st").value,was=p.renewal_stage;b.disabled=true;
-  if(await patch("Partners",p,{renewal_stage:st,next_action:$("#na").value,next_action_date:$("#nd").value},"Renewal")){refresh();if(st==="Renewed"&&was!=="Renewed"&&p._needsSetup)openSetup(p.id)}b.disabled=false}
+  const cu=$("#cu").value.trim();if(cu&&!/^https:\/\//.test(cu)){toast("The agreement link needs to start with https://");b.disabled=false;return}
+   if(await patch("Partners",p,{renewal_stage:st,next_action:$("#na").value,next_action_date:$("#nd").value,...(cu!==(p.contract_url||"")?{contract_url:cu}:{})},"Renewal")){refresh();if(st==="Renewed"&&was!=="Renewed"&&p._needsSetup)openSetup(p.id)}b.disabled=false}
  if(f.id==="fa"){const p=P_(open.id),s=$("#as").value.trim();if(!s)return;b.disabled=true;const a=logAct(p.id,$("#at").value,s);a.by=$("#ab").value.trim();
   if(await batch("Contact",[stepAdd("Activity",[a]),stepPatch("Partners",p,{last_contact:iso(today)})]))refresh();b.disabled=false}
  if(f.id==="fx"){const x=S.Prospects.find(o=>o.id===open.id),note=$("#xl").value.trim();b.disabled=true;
@@ -842,9 +854,55 @@ document.addEventListener("change",async e=>{const t=e.target;
  if(t.dataset.dst){const d=S.Deliverables.find(o=>o.id===t.dataset.dst);if(await patch("Deliverables",d,{status:t.value},"Deliverable"))refresh();return}
  if(t.dataset.dpf){const d=S.Deliverables.find(o=>o.id===t.dataset.dpf),u=t.value.trim();if(u&&!/^https?:\/\//.test(u)){toast("Proof links need to start with https://");return}
   if(await patch("Deliverables",d,{proof_url:u,proof:u?"link":d.proof},"Proof link"))refresh();return}
- if(t.dataset.pst){const r=S.Proposals.find(o=>o.id===t.dataset.pst);const v=t.value;if(await patch("Proposals",r,{status:v},"Proposal")){refresh();if(v==="Signed"&&P_(r.partner_id)&&!P_(r.partner_id)._dlNow.length)openSetup(r.partner_id,r.id)}return}});
+ if(t.dataset.pst){const r=S.Proposals.find(o=>o.id===t.dataset.pst);const v=t.value;if(["Sent","Signed"].includes(v)&&!r.approved_date&&!["Sent","Signed"].includes(r.status)){toast(`This proposal needs ${r.approval||"GM"} approval before it goes out. Mark it Approved first.`);t.value=r.status;return}await propStatus(r,v);return}});
 document.addEventListener("input",e=>{if(e.target.id==="xa-i"||e.target.id==="xa-b"){const tmp={business:$("#xa-b").value,industry:$("#xa-i").value};const fake={...tmp};S.Prospects.push(fake);derive();S.Prospects.pop();$("#xa-flag").innerHTML=fake._flag?`<span class="flag ${fake._soft?"soft":""}">${esc(fake._flag)}</span>`:""}});
 ["q","ft","fh"].forEach(i=>$("#"+i).addEventListener("input",renderP));["ds","fd","fo","fdp"].forEach(i=>$("#"+i).addEventListener("input",renderD));$("#fi").addEventListener("input",renderInv);
+
+/* ---------- approvals: GM (and board over the threshold) sign off proposals before they go out ---------- */
+function apprOf(total){return total>=num(S.set.board_approval_over||30000)?"GM and board":"GM"}
+async function propStatus(r,v){const d=iso(today),ndi=addD(today,7),p=P_(r.partner_id),fx=S.Prospects.find(x=>x.partner_id===r.partner_id&&!["Won","Not now"].includes(x.stage));
+ const ch={status:v};if(v==="Approved"&&!r.approved_date)ch.approved_date=d;const steps=[stepPatch("Proposals",r,ch)];
+ if(v==="Approved"){steps.push(stepAdd("Activity",[logAct(r.partner_id,"Note",`${r.package} proposal approved (${r.approval||"GM"})`)]));if(p&&OPEN.includes(p.renewal_stage))steps.push(stepPatch("Partners",p,{next_action:"Send approved proposal",next_action_date:d}))}
+ if(v==="Sent"){steps.push(stepAdd("Activity",[logAct(r.partner_id,"Proposal sent",`${r.package} proposal, ${money(num(r.total_per_season_ex_gst))} per season ex GST`)]));
+  if(p)steps.push(stepPatch("Partners",p,OPEN.includes(p.renewal_stage)?{renewal_stage:"Proposal sent",last_contact:d,next_action:"Follow up proposal",next_action_date:ndi}:{last_contact:d}));
+  if(fx)steps.push(stepPatch("Prospects",fx,{stage:"Proposal sent",last_contact:d,next_action:"Follow up proposal",next_action_date:ndi}))}
+ if(await batch(`Proposal for ${r.partner_name} marked ${v.toLowerCase()}`,steps)){refresh();OPS.home&&OPS.home();if(v==="Signed"&&p&&!p._dlNow.length)openSetup(r.partner_id,r.id)}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-papp],[data-psent]");if(!b)return;const r=S.Proposals.find(o=>o.id===(b.dataset.papp||b.dataset.psent));if(!r)return;b.disabled=true;await propStatus(r,b.dataset.papp?"Approved":"Sent");b.disabled=false});
+
+/* ---------- contacts, phone and formal email drafts ---------- */
+const tel=v=>String(v||"").replace(/[^\d+]/g,"");
+const who=(p,role)=>{const c=S.Contacts.find(c=>c.partner_id===p.id&&c.role===role&&c.email);return c?{name:c.name,email:c.email}:{name:p.contact_name,email:p.contact_email}};
+function contactsBox(p){const C=S.Contacts.filter(c=>c.partner_id===p.id);
+ return `<div class="box"><h4>Contacts</h4><div class="del"><span><strong>${esc(p.contact_name||"No main contact")}</strong> · Main contact<br><span class="note">${p.contact_email?`<a href="mailto:${esc(p.contact_email)}">${esc(p.contact_email)}</a>`:""}${p.contact_email&&p.contact_phone?" · ":""}${p.contact_phone?`<a href="tel:${tel(p.contact_phone)}">${esc(p.contact_phone)}</a>`:""}</span></span></div>
+ ${C.map(c=>`<div class="del"><span><strong>${esc(c.name)}</strong> · ${esc(c.role)}<br><span class="note">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""}${c.email&&c.phone?" · ":""}${c.phone?`<a href="tel:${tel(c.phone)}">${esc(c.phone)}</a>`:""}${c.notes?" · "+esc(c.notes):""}</span></span></div>`).join("")}
+ <details><summary class="note" style="cursor:pointer;margin-top:6px">Add a contact (for example who sends artwork or pays invoices)</summary><form id="fc" autocomplete="off"><label>Name<input id="cn" required></label><label>Role<select id="cr">${["Decision maker","Marketing","Accounts","Other"].map(r=>`<option>${r}</option>`).join("")}</select></label><label>Email<input id="ce" type="email"></label><label>Phone<input id="cph" type="tel"></label><button class="btn btn2" type="submit">Add contact</button></form></details></div>`}
+function emailTpl(p){const f=n=>String(n||"").trim().split(" ")[0]||"Sir or Madam",sig=`\n\nKind regards,\n\nHugo Moyes\nCoburg Football Club`;
+ const T=[],end=p.contract_end,ended=end&&days(end)<0,pr=S.Proposals.filter(r=>r.partner_id===p.id&&r.status==="Sent").sort((a,b)=>pd(b.date)-pd(a.date))[0];
+ const inv=p._inv.filter(v=>v._eff==="Overdue"||v._eff==="Sent").sort((a,b)=>pd(a.due)-pd(b.due))[0],miss=p._dl.filter(d=>d.status==="Missed");
+ let c=who(p,"Decision maker");
+ T.push(["Renewal: request a meeting",c,`${p.partner} and Coburg Football Club: ${SEASON} partnership`,`Dear ${f(c.name)},\n\nThank you for ${poss(p.partner)} support of Coburg Football Club during the ${PREV} season.\n\nAs your current agreement ${ended?"concluded":"concludes"}${end?" on "+fmtY(end):""}, I would welcome the opportunity to meet with you to discuss your objectives for ${SEASON} and how the club can best support them.\n\nPlease let me know a time over the coming fortnight that would suit you.${sig}`]);
+ if(pr)T.push(["Proposal follow-up",c,`${SEASON} partnership proposal for ${p.partner}`,`Dear ${f(c.name)},\n\nI am writing to follow up on the ${SEASON} partnership proposal sent on ${fmtY(pr.date)}.\n\nI would be pleased to answer any questions, or to adjust the proposal to better suit ${poss(p.partner)} objectives. Would you be available for a brief call this week?${sig}`]);
+ c=who(p,"Marketing");const art=S.set.artwork_deadline;
+ T.push(["Artwork request",c,`Artwork required for the ${SEASON} season`,`Dear ${f(c.name)},\n\nAs we prepare for the ${SEASON} season, we require ${poss(p.partner)} logo files for ground signage, the club website and match day graphics.\n\nPlease send vector files (AI, EPS, SVG or PDF)${art?" by "+fmtY(art):""}. They can be uploaded through your partner portal or sent in reply to this email.${sig}`]);
+ c=who(p,"Accounts");
+ if(inv)T.push(["Invoice reminder",c,`Invoice ${inv.invoice_no||""} from Coburg Football Club`.replace("  "," "),`Dear ${f(c.name)},\n\nOur records show that invoice ${inv.invoice_no||"(number to follow)"} for ${money(inv._inc)} including GST, due on ${fmtY(inv.due)}, ${inv._eff==="Overdue"?"remains outstanding":"is due shortly"}.\n\nIf payment has already been made, please disregard this message. Otherwise, I would be grateful if it could be arranged at your earliest convenience. Please let me know if you require a copy of the invoice.${sig}`]);
+ c=who(p,"Decision maker");
+ if(miss.length)T.push(["Make-good offer",c,`Your ${PREV} partnership: items we owe you`,`Dear ${f(c.name)},\n\nIn reviewing ${poss(p.partner)} ${PREV} partnership, we identified the following item${miss.length>1?"s":""} that the club did not deliver as agreed:\n\n${miss.map(d=>"- "+d.deliverable).join("\n")}\n\nWe apologise for this. The club would like to make ${miss.length>1?"these":"this"} good in ${SEASON} at no cost to you, and I would welcome the chance to agree how best to do so.${sig}`]);
+ return T}
+function emailBox(p){const T=emailTpl(p);return `<div class="box"><h4>Email or call</h4><label>Email to send<select id="emt">${T.map((t,i)=>`<option value="${i}">${esc(t[0])} · to ${esc(t[1].name||"main contact")}</option>`).join("")}</select></label>
+ <div class="acts"><button class="btn btn2" type="button" id="emgo">Open in my email</button><button class="btn btn3" type="button" id="emcp">Copy text</button>${p.contact_phone?`<a class="btn btn3" href="tel:${tel(p.contact_phone)}" data-call="1">Call ${esc(f1(p.contact_name))}</a>`:""}</div>
+ <p class="note">Formal wording, signed from you. After you send or call, log it below.${OPS.CFG.links&&OPS.CFG.links.templates?` <a href="${esc(OPS.CFG.links.templates)}" target="_blank" rel="noopener">All sponsor templates</a>`:""}</p></div>`}
+const f1=n=>String(n||"").split(" ")[0];
+const poss=n=>/s$/i.test(n)?n+"'":n+"'s";
+document.addEventListener("click",async e=>{const b=e.target.closest("#emgo,#emcp,[data-call]");if(!b||!open||open.t!=="p")return;const p=P_(open.id);
+ if(b.dataset.call){setTimeout(()=>{$("#at").value="Call";$("#as").focus()},50);return}
+ const t=emailTpl(p)[+$("#emt").value];if(!t)return;
+ if(b.id==="emcp"){try{await navigator.clipboard.writeText(`To: ${t[1].email}\nSubject: ${t[2]}\n\n${t[3]}`);toast("Email copied.")}catch{toast("Copy was blocked by the browser.")}}
+ else{const a=document.createElement("a");a.href=`mailto:${encodeURIComponent(t[1].email||"")}?subject=${encodeURIComponent(t[2])}&body=${encodeURIComponent(t[3])}`;a.click()}
+ $("#at").value="Email";$("#as").value=`${t[0]}: ${t[2]}`;toast(b.id==="emcp"?"Email copied. Press Add to log once it's sent.":"Email opened. Press Add to log once it's sent.")});
+document.addEventListener("submit",async e=>{if(e.target.id!=="fc")return;e.preventDefault();const p=P_(open.id),n=$("#cn").value.trim();if(!n)return;
+ const ids=S.Contacts.map(c=>+String(c.id).slice(1)||0);const row={id:"C"+String(Math.max(0,...ids)+1).padStart(3,"0"),partner_id:p.id,name:n,role:$("#cr").value,email:$("#ce").value.trim(),phone:$("#cph").value.trim(),notes:"",is_sample:""};
+ if(await insert("Contacts",[row],"Contact"))openP(p.id)});
 
 /* ---------- proposal builder ---------- */
 const STATS=[["1,032","members in 2026, up 60%"],["1,971","best home crowd (Rd 9 v Carlton)"],["62,348+","TV audience across three broadcast games"],["303.2K","social accounts reached"]];
@@ -858,7 +916,7 @@ function renderProp(){if(!S.Blocks)return;
  $("#blocks").innerHTML=S.Blocks.filter(b=>num(b.unit_price)>0).map(b=>{const inv=S.Inventory.find(i=>i.block_id===b.id);return `<div class="blk"><span>${esc(b.block)}<small>${money(num(b.unit_price))} ${esc(b.unit)}${inv?` · ${inv._left} left`:""}</small></span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-b="${esc(b.id)}" value="${PS.qty[b.id]||0}" aria-label="Quantity of ${esc(b.block)}"></div>`}).join("");
  PS.init=true;
  const PR=[...S.Proposals].sort((a,b)=>pd(b.date)-pd(a.date));
- $("#prtable").innerHTML=`<thead><tr><th>Date</th><th>Partner</th><th>Package</th><th class="n">Per season</th><th>Term</th><th>Status</th><th></th></tr></thead><tbody>${PR.map(r=>{const p=P_(r.partner_id);return `<tr><td>${esc(fmtY(r.date))}</td><td>${p?`<button type="button" class="lnk" data-id="${esc(p.id)}"><strong>${esc(r.partner_name)}</strong></button>`:esc(r.partner_name)}</td><td>${esc(r.package)}</td><td class="n">${money(num(r.total_per_season_ex_gst))}</td><td>${esc(r.term_years)} yr</td><td><select data-pst="${esc(r.id)}" aria-label="Status of proposal for ${esc(r.partner_name)}">${["Draft","Sent","Signed","Declined"].map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></td><td>${/^https:\/\//.test(r.doc_url)?`<a href="${esc(r.doc_url)}" target="_blank" rel="noopener">Doc</a> `:""}${r.status==="Signed"&&p&&!p._dlNow.length?`<button type="button" class="sbtn pri" data-act="setup" data-k="${esc(p.id)}">Set up season</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="7">No proposals saved yet.</td></tr>`}</tbody>`;
+ $("#prtable").innerHTML=`<thead><tr><th>Date</th><th>Partner</th><th>Package</th><th class="n">Per season</th><th>Term</th><th>Status</th><th></th></tr></thead><tbody>${PR.map(r=>{const p=P_(r.partner_id);return `<tr><td>${esc(fmtY(r.date))}</td><td>${p?`<button type="button" class="lnk" data-id="${esc(p.id)}"><strong>${esc(r.partner_name)}</strong></button>`:esc(r.partner_name)}</td><td>${esc(r.package)}</td><td class="n">${money(num(r.total_per_season_ex_gst))}</td><td>${esc(r.term_years)} yr</td><td><select data-pst="${esc(r.id)}" aria-label="Status of proposal for ${esc(r.partner_name)}">${PSTAT.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select>${r.status==="Awaiting approval"?`<div class="note" style="margin:2px 0 0">Needs ${esc(r.approval||"GM")} approval</div>`:""}</td><td>${/^https:\/\//.test(r.doc_url)?`<a href="${esc(r.doc_url)}" target="_blank" rel="noopener">Doc</a> `:""}${r.status==="Signed"&&p&&!p._dlNow.length?`<button type="button" class="sbtn pri" data-act="setup" data-k="${esc(p.id)}">Set up season</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="7">No proposals saved yet.</td></tr>`}</tbody>`;
  calc()}
 function calc(){const pk=pkgs().find(k=>k.k===PS.pkg);const pid=$("#pp").value,isNew=pid==="__new";$("#pnw").hidden=!isNew;
  const p=P_(pid);const name=isNew?($("#pn").value.trim()||"Your business"):p?.partner||"";
@@ -875,12 +933,12 @@ function calc(){const pk=pkgs().find(k=>k.k===PS.pkg);const pid=$("#pp").value,i
  const note=$("#pnote").value.trim(),contact=$("#pc").value.trim()||p?.contact_name||"";
  PS.out={name,pid:isNew?"":pid,lines,net,gst,term,pm,disc,nr,sub,contact,inst,note};
  $("#doc").innerHTML=`<div class="dh"><img src="${document.querySelector('.top img').src}" alt=""><div><h3>Partner with the Lions in ${SEASON}</h3><p>A partnership proposal for ${esc(name)}${contact?` · attention ${esc(contact)}`:""}</p></div></div><div class="db">
- <p>${note?esc(note)+" ":""}Coburg Football Club is a proud, community-driven VFL club in Melbourne's north, and one of only two VFL clubs that take no gambling revenue. Here's how ${esc(name)} can grow with us in ${SEASON}.</p>
+ <p>${note?esc(note)+" ":""}Coburg Football Club is a proud, community-driven VFL club in Melbourne's north, and one of only two VFL clubs that take no gambling revenue. The following sets out how ${esc(name)} can partner with the club in ${SEASON}.</p>
  <h4>Why Coburg</h4><div class="stats">${STATS.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>
  <h4>What's included</h4>${PS.allInc.length?`<ul>${PS.allInc.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"<p>Choose a package or add building blocks.</p>"}
  <h4>Investment</h4><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.d)}</td><td class="n">${l.q}</td><td class="n">${money(l.u)}</td><td class="n">${money(l.t)}</td></tr>`).join("")}${disc?`<tr><td colspan="3">Partnership discount (${disc}%)</td><td class="n">−${money(sub-net)}</td></tr>`:""}<tr><th colspan="3">Per season, ex GST</th><th class="n">${money(net)}</th></tr><tr><td colspan="3">GST</td><td class="n">${money(gst)}</td></tr><tr><th colspan="3">Per season, inc GST</th><th class="n">${money(net+gst)}</th></tr></tbody></table>
  <p>Term: ${term} season${term>1?"s":""} (${SEASON}${term>1?"–"+(+SEASON-1+term):""}), ${money(net*term)} ex GST in total. Payment: ${esc(pm.toLowerCase())}${inst>1?`, ${money(Math.round((net+gst)/inst))} inc GST each`:""}.</p>
- <h4>Next steps</h4><p>Reply to confirm the package and we'll send a partnership agreement. We're happy to adjust any part of this to suit your goals.</p>
+ <h4>Next steps</h4><p>On your confirmation of the package, the club will prepare a partnership agreement for signing. We would be pleased to adjust any part of this proposal to suit your objectives.</p>
  <p><strong>Hugo Moyes</strong><br>Coburg Football Club<br>${esc(longDate(new Date()))}</p>
  <p class="fine">Prices shown are sample figures. Club figures are from the 2026 season.</p></div>`;
  $("#pmsg").textContent=warn}
@@ -891,13 +949,14 @@ document.addEventListener("input",e=>{if(e.target.dataset.b!==undefined){PS.qty[
 async function saveProp(url){const o=PS.out,d=iso(today),ndi=addD(today,7);
  let p=P_(o.pid),newP=null;const steps=[];
  if(!p){const pid=nextId("Partners","P",2)();const fx=S.Prospects.find(x=>x.id===PS.fromX);
-  newP={id:pid,partner:o.name,tier:PS.pkg==="Tailored"?"Tailored":PS.pkg,industry:fx?.industry||"",relationship_owner:"Hugo Moyes",contact_name:o.contact,contact_email:fx?.contact_email||"",value_2026:"",value_2027_target:o.net,contract_start:"",contract_end:"",renewal_stage:"Proposal sent",last_contact:d,next_action:"Follow up proposal",next_action_date:ndi,notes:"New prospect",is_sample:""};steps.push(stepAdd("Partners",[newP]))}
+  newP={id:pid,partner:o.name,tier:PS.pkg==="Tailored"?"Tailored":PS.pkg,industry:fx?.industry||"",relationship_owner:"Hugo Moyes",contact_name:o.contact,contact_email:fx?.contact_email||"",value_2026:"",value_2027_target:o.net,contract_start:"",contract_end:"",renewal_stage:"Contacted",last_contact:d,next_action:"Proposal awaiting approval",next_action_date:addD(today,2),notes:"New prospect",is_sample:"",contact_phone:"",contract_url:""};steps.push(stepAdd("Partners",[newP]))}
  const pid=p?p.id:newP.id;
- const row={id:nextId("Proposals","PR",4)(),date:d,partner_id:pid,partner_name:o.name,package:PS.pkg,naming_right_id:o.nr?.id||"",items:o.lines.map(l=>`${l.q}× ${l.blk?l.d:l.d}`).join("; "),discount_pct:o.disc,term_years:o.term,payment_plan:o.pm,total_per_season_ex_gst:o.net,status:"Sent",doc_url:url||"",by:"Hugo Moyes"};
- steps.push(stepAdd("Proposals",[row]),stepAdd("Activity",[logAct(pid,"Proposal sent",`${PS.pkg} proposal, ${money(o.net)} per season ex GST`)]));
- if(p)steps.push(stepPatch("Partners",p,OPEN.includes(p.renewal_stage)?{renewal_stage:"Proposal sent",last_contact:d,next_action:"Follow up proposal",next_action_date:ndi}:{last_contact:d}));
- const fx=S.Prospects.find(x=>x.id===PS.fromX);if(fx)steps.push(stepPatch("Prospects",fx,{stage:"Proposal sent",partner_id:pid,last_contact:d,next_action:"Follow up proposal",next_action_date:ndi}));
- const ok=await batch("Proposal",steps);if(ok){PS.fromX=null;refresh();if(newP){$("#pp").value=pid;calc()}}return ok}
+ const row={id:nextId("Proposals","PR",4)(),date:d,partner_id:pid,partner_name:o.name,package:PS.pkg,naming_right_id:o.nr?.id||"",items:o.lines.map(l=>`${l.q}× ${l.blk?l.d:l.d}`).join("; "),discount_pct:o.disc,term_years:o.term,payment_plan:o.pm,total_per_season_ex_gst:o.net,status:"Awaiting approval",doc_url:url||"",by:"Hugo Moyes",approval:apprOf(o.net*o.term),approved_date:""};
+ const wait=`Proposal awaiting ${row.approval} approval`;
+ steps.push(stepAdd("Proposals",[row]),stepAdd("Activity",[logAct(pid,"Note",`${PS.pkg} proposal drafted (${money(o.net)} per season ex GST, ${o.term} yr) and sent for ${row.approval} approval`)]));
+ if(p)steps.push(stepPatch("Partners",p,OPEN.includes(p.renewal_stage)?{next_action:wait,next_action_date:addD(today,2)}:{}));
+ const fx=S.Prospects.find(x=>x.id===PS.fromX);if(fx)steps.push(stepPatch("Prospects",fx,{partner_id:pid,next_action:wait,next_action_date:addD(today,2)}));
+ const ok=await batch("Proposal sent for approval",steps);if(ok){PS.fromX=null;refresh();if(newP){$("#pp").value=pid;calc()}}return ok}
 function proposalReady(){if(!PS.out?.lines.length){$("#pmsg").textContent="Add a package or building blocks first.";return false}
  if(PS.pkg==="Platinum"&&!PS.out.nr){$("#pmsg").textContent="Platinum includes a naming right: pick one before saving.";$("#pr").focus();return false}
  if($("#pp").value==="__new"&&!$("#pn").value.trim()){$("#pmsg").textContent="Add the prospect's business name first.";$("#pn").focus();return false}return true}
@@ -917,11 +976,11 @@ function partnerReport(pid,se){const p=P_(pid);if(!p)return"";const D=S.Delivera
  const nextSeason=+se+1,renewed=p.renewal_stage==="Renewed";
  RS.title=`${p.partner}: ${se} season partner report`;
  return dh(`Your ${se} season with the Lions`,`Partner report for ${esc(p.partner)}${p.contact_name?" · attention "+esc(p.contact_name):""}`)+`<div class="db">
- <p>Thank you for backing Coburg Football Club in ${se}. Here's a summary of what your partnership delivered${done.length?`: ${done.length} of the ${D.length} items in your package`:""}.</p>
+ <p>Thank you for your support of Coburg Football Club in ${se}. The following summarises what your partnership delivered${done.length?`: ${done.length} of the ${D.length} items in your package`:""}.</p>
  <h4>The season at a glance</h4><div class="stats">${STATS.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>
  <h4>What we delivered for you</h4>${cats.map(c=>`<p style="margin:8px 0 2px"><strong>${esc(c)}</strong></p><ul>${done.filter(d=>d.category===c).map(d=>`<li>${esc(d.deliverable)}${/^https?:\/\//.test(d.proof_url)?` · <a href="${esc(d.proof_url)}">see it</a>`:""}</li>`).join("")}</ul>`).join("")||"<p>No delivered items recorded yet.</p>"}
- ${showMiss&&miss.length?`<h4>What we'll make right</h4><p>We didn't deliver everything we promised. We're sorry, and we'll make these good in ${nextSeason} at no cost:</p><ul>${miss.map(d=>`<li class="bad">${esc(d.deliverable)}</li>`).join("")}</ul>`:""}
- <h4>Looking ahead to ${nextSeason}</h4><p>${renewed?`We're thrilled you're with us again in ${nextSeason}. Your welcome pack and artwork request are on the way.`:`We'd love to keep building on this in ${nextSeason}. We'll be in touch shortly with your renewal options, or reply to this report to start the conversation.`}</p>
+ ${showMiss&&miss.length?`<h4>Items to be made good</h4><p>The club did not deliver every item agreed. We apologise, and will make the following good in ${nextSeason} at no cost to you:</p><ul>${miss.map(d=>`<li class="bad">${esc(d.deliverable)}</li>`).join("")}</ul>`:""}
+ <h4>Looking ahead to ${nextSeason}</h4><p>${renewed?`Thank you for renewing for ${nextSeason}. Your welcome pack and artwork request will follow shortly.`:`We would welcome the opportunity to continue the partnership in ${nextSeason}, and will be in touch shortly with renewal options. You are also welcome to reply to this report to begin that conversation.`}</p>
  <p><strong>Hugo Moyes</strong><br>Coburg Football Club<br>${esc(longDate(new Date()))}</p>
  <p class="fine">Delivery rate ${rate}%. Sample data: partner and figures are made up for a demo. Club figures are from the 2026 season.</p></div>`}
 function gmReport(){const P=S.Partners,tgt=num(S.set[`revenue_target_${SEASON}`]||S.set.revenue_target_2027)||1,sum=(f,k)=>P.filter(f).reduce((a,p)=>a+num(p[k]),0);
@@ -1035,6 +1094,9 @@ function weekItems(){const L=[],H=14;
   if(n!==null&&n>=0&&n<=7)L.push({ty:"Event",n,date:e.date,text:`<button class="lnk" data-ev="${e.id}"><strong>${esc(e.event)}</strong></button>`,sub:`${esc(e.time)} · ${esc(e.venue)}`,plain:`EVENT: ${e.event}, ${fmt(e.date)} ${e.time}`,act:`<button class="sbtn" data-ev="${e.id}" data-sub="runsheet">Run sheet</button>`});
   const r=days(e.rsvp_by),m=emet(e);if(m.awaiting&&r!==null&&r<=H&&n>=0)L.push({ty:"RSVP",n:r,date:e.rsvp_by,text:`<button class="lnk" data-ev="${e.id}" data-sub="guests"><strong>${m.awaiting} partner${m.awaiting>1?"s":""} yet to reply</strong></button>`,sub:`${esc(e.event)} · RSVPs close ${fmt(e.rsvp_by)}`,plain:`Chase ${m.awaiting} RSVPs for ${e.event}`,act:`<button class="sbtn" data-chase="${e.id}">Copy chase emails</button>`});
   if(n!==null&&n>=0&&n<=60)for(const b of eBud(e.id))if(b.type==="Cost"&&["Estimate","Quoted"].includes(b.status)&&num(b.budget)>0){const s=SUP(b.supplier_id);L.push({ty:"Supplier",n:Math.max(0,n-45),date:addD(e.date,-45),text:`<strong>Book ${esc(b.line.toLowerCase())}</strong>`,sub:`${esc(e.event)} · ${s?esc(s.supplier)+" · ":""}${b.status.toLowerCase()} ${money(num(b.budget))}`,plain:`Book ${b.line} for ${e.event}${s?" ("+s.supplier+")":""}`,act:`<button class="sbtn" data-bbook="${b.id}">Mark booked</button>`})}}
+ for(const e of S.Events){if(["Done","Cancelled"].includes(e.status))continue;const n=days(e.date);if(n===null||n<0)continue;const m=emet(e);if(!eBud(e.id).length)continue;
+  if(e.budget_approval==="Awaiting approval"){const dd=addD(e.budget_approval_date||TODAY,3);L.push({ty:"Approval",n:days(dd),date:dd,text:`<button class="lnk" data-ev="${e.id}" data-sub="budget"><strong>Approve budget: ${esc(e.event)}</strong></button>`,sub:`Net ${money(m.net)} · costs ${money(m.bCost)} · needs GM approval`,plain:`Approve budget for ${e.event} (net ${money(m.net)})`,act:`<button class="sbtn pri" data-eapp="${e.id}" data-to="Approved">Approve</button>`})}
+  else if(e.budget_approval!=="Approved"&&n<=90){const dd=addD(e.date,-60);L.push({ty:"Approval",n:Math.max(days(dd),0),date:days(dd)<0?TODAY:dd,text:`<button class="lnk" data-ev="${e.id}" data-sub="budget"><strong>Send budget for approval: ${esc(e.event)}</strong></button>`,sub:`Net ${money(m.net)} · not yet sent to the GM`,plain:`Send ${e.event} budget to the GM for approval`,act:`<button class="sbtn" data-eapp="${e.id}" data-to="Awaiting approval">Mark sent to GM</button>`})}}
  const rd=num(S.EventSettings.hire_reply_within_days)||2;
  for(const h of S.VenueHire){const n=days(h.date);
   if(h.status==="Enquiry"){const a=-days(h.enquiry_date);L.push({ty:"Hire",n:rd-a,date:addD(h.enquiry_date,rd),text:`<button class="lnk" data-hire="${h.id}"><strong>Reply to enquiry: ${esc(h.client)}</strong></button>`,sub:`${fmtW(h.date)} · ${h.guests} guests · ${clashFor(h.date,h.id).length?'<span class="clash">⚠ clash</span>':"room free"}`,plain:`Reply to hire enquiry: ${h.client} (${fmt(h.date)})`,act:`<button class="sbtn" data-hire="${h.id}">Open</button>`})}
@@ -1089,10 +1151,14 @@ function rRun(e){const rs=S.RunSheet.filter(r=>r.event_id===e.id);
  `<form id="radd" class="box inl" style="margin-top:12px" autocomplete="off"><label>Time<input id="ra-t" required placeholder="6:30pm"></label><label>What<input id="ra-i" required></label><label>Who<input id="ra-w"></label><label>Where<input id="ra-l"></label><button class="btn" type="submit">Add</button></form>
  <div class="acts"><button class="btn btn2" type="button" id="rsprintb">Print run sheet</button><button class="btn btn3" type="button" id="rscopyt">Copy as text</button></div>`;
  $("#rsprint").innerHTML=`<article class="doc"><div class="dh"><img src="${$(".top img").src}" alt=""><div><h3>Run sheet: ${esc(e.event)}</h3><p>${fmtW(e.date)} · ${esc(e.time)} · ${esc(e.venue)}</p></div></div><div class="db">${tbl}<p class="fine">Event owner: ${esc(e.owner)}. Sample data.</p></div></article>`}
+function apprBar(e,m){const a=e.budget_approval||"Not sent";
+ return `<div class="box appr ${a==="Approved"?"ok":a==="Awaiting approval"?"wait":""}"><b>Budget approval: ${esc(a)}</b>${e.budget_approval_date?` <span class="note">(${a==="Approved"?"approved":"sent"} ${esc(fmt(e.budget_approval_date))})</span>`:""}<span class="note" style="display:block;margin:2px 0 6px">The GM signs off every event budget before money is committed${num(m.bCost)>=num(S.EventSettings.board_approval_over||30000)?"; this one also needs the board":""}.</span>
+ ${a==="Approved"?`<button type="button" class="sbtn" data-eapp="${e.id}" data-to="Not sent">Reopen after changes</button>`:a==="Awaiting approval"?`<button type="button" class="sbtn pri" data-eapp="${e.id}" data-to="Approved">Mark approved</button> <button type="button" class="sbtn" data-ecopy="${e.id}">Copy summary for the GM</button>`:`<button type="button" class="sbtn pri" data-eapp="${e.id}" data-to="Awaiting approval">Send to GM for approval</button> <button type="button" class="sbtn" data-ecopy="${e.id}">Copy summary for the GM</button>`}</div>`}
+function budText(e,m){return `Subject: Budget approval: ${e.event} (${fmtW(e.date)})\n\nDear ${S.EventSettings.approver_name||"General Manager"},\n\nPlease find below the budget for ${e.event} for your approval.\n\nBudgeted income: ${money(m.bInc)}\nBudgeted costs: ${money(m.bCost)}\nBudgeted net: ${money(m.net)}\n\n${eBud(e.id).map(b=>`- ${b.type}: ${b.line} ${money(num(b.budget))}`).join("\n")}\n\nAmounts are ex GST. I would be grateful for your approval by ${fmt(addD(TODAY,3))}.\n\nKind regards,\nHugo Moyes`}
 function rBud(e,m){const bl=eBud(e.id);const row=b=>{const v=num(b.actual)?(b.type==="Income"?num(b.actual)-num(b.budget):num(b.budget)-num(b.actual)):0;const s=SUP(b.supplier_id);
   return`<tr><td>${esc(b.line)}${b.notes?`<div class="meta">${esc(b.notes)}</div>`:""}</td><td>${esc(b.category)}</td><td>${s?esc(s.supplier)+(s.partner_id?' <span class="tag">Partner</span>':""):""}</td><td>${esc(b.status)}</td><td class="n">${money(num(b.budget))}</td><td class="n"><input class="pf num" data-bact="${b.id}" value="${num(b.actual)||""}" inputmode="numeric" aria-label="Actual for ${esc(b.line)}"></td><td class="n ${v<0?"neg":v>0?"pos":""}">${num(b.actual)?(v>=0?"+":"")+money(v):""}</td></tr>`};
  const sec=(t,a)=>a.length?`<tr class="mhead"><td colspan="7">${t}</td></tr>`+a.map(row).join(""):"";
- $("#ebody").innerHTML=`<div class="tot"><div><b>${money(m.bInc)}</b><span>Budgeted income</span></div><div><b>${money(m.bCost)}</b><span>Budgeted costs</span></div><div><b>${money(m.net)}</b><span>Budgeted net</span></div><div><b>${m.aInc||m.aCost?money(m.aNet):"–"}</b><span>Actual net so far</span></div></div>
+ $("#ebody").innerHTML=apprBar(e,m)+`<div class="tot"><div><b>${money(m.bInc)}</b><span>Budgeted income</span></div><div><b>${money(m.bCost)}</b><span>Budgeted costs</span></div><div><b>${money(m.net)}</b><span>Budgeted net</span></div><div><b>${m.aInc||m.aCost?money(m.aNet):"–"}</b><span>Actual net so far</span></div></div>
  <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Line</th><th>Category</th><th>Supplier</th><th>Status</th><th class="n">Budget</th><th class="n">Actual</th><th class="n">Variance</th></tr></thead><tbody>${sec("Income",bl.filter(b=>b.type==="Income"))}${sec("Costs",bl.filter(b=>b.type==="Cost"))}</tbody></table></div>
  <p class="note">Amounts ex GST. Ticket income uses tickets sold × price ÷ 1.1. Type an actual as invoices come in; variance is green when it helps the bottom line.</p>
  <form id="badd" class="box inl" style="margin-top:12px" autocomplete="off"><label>Line<input id="ba-l" required></label><label>Type<select id="ba-t"><option>Cost</option><option>Income</option></select></label><label>Category<select id="ba-c">${["Catering","Bar","Venue","AV","Printing","Awards","Entertainment","Staff","Tickets","Sponsorship","Fundraising","Other"].map(c=>`<option>${c}</option>`).join("")}</select></label><label>Supplier<select id="ba-s"><option value="">None</option>${S.Suppliers.map(s=>`<option value="${s.id}">${esc(s.supplier)}</option>`).join("")}</select></label><label>Budget ($)<input id="ba-b" type="number" min="0" required inputmode="numeric"></label><button class="btn" type="submit">Add line</button></form>`}
@@ -1123,9 +1189,9 @@ function quote(o){const L=[];const room=o.s==="eve"?R("room hire, evening"):R("r
  if(o.p){const dsc=Math.round((room+o.x*R("extra hour"))*R("partner discount")/100);L.push([`Partner discount (${R("partner discount")}% off room hire)`,-dsc])}
  const ex=L.reduce((x,l)=>x+l[1],0);return{L,ex,gst:ex*.1,inc:ex*1.1,dep:Math.max(100,Math.round(ex*.25/50)*50),bond:R("security bond")}}
 function qOpts(){return{s:$("#q-s").value,x:num($("#q-x").value),b:num($("#q-b").value),f:$("#q-f").value,g:Math.max(1,num($("#q-g").value)),av:$("#q-av").checked,p:$("#q-p").value}}
-function quoteDoc(h,q){return`<article class="doc"><div class="dh"><img src="${$(".top img").src}" alt=""><div><h3>Parkview Room quote</h3><p>Coburg Football Club · Coburg City Oval</p></div></div><div class="db"><p>Hi ${esc((h.contact_name||"there").split(" ")[0])},</p><p>Thanks for thinking of the Lions for your ${esc((h.event_type||"event").toLowerCase())}. Here's your quote for <b>${fmtW(h.date)}</b>, ${h.session==="eve"||/evening/i.test(h.package)?"evening":"daytime"} for ${esc(h.guests)} guests. The Parkview Room seats up to ${S.EventSettings.parkview_capacity||100} and overlooks the ground.</p>
+function quoteDoc(h,q){return`<article class="doc"><div class="dh"><img src="${$(".top img").src}" alt=""><div><h3>Parkview Room quote</h3><p>Coburg Football Club · Coburg City Oval</p></div></div><div class="db"><p>Dear ${esc((h.contact_name||"Sir or Madam").split(" ")[0])},</p><p>Thank you for considering Coburg Football Club for your ${esc((h.event_type||"event").toLowerCase())}. Please find below our quote for <b>${fmtW(h.date)}</b>, ${h.session==="eve"||/evening/i.test(h.package)?"evening":"daytime"} for ${esc(h.guests)} guests. The Parkview Room seats up to ${S.EventSettings.parkview_capacity||100} and overlooks the ground.</p>
  <table><tbody>${q.L.map(l=>`<tr><td>${esc(l[0])}</td><td class="n">${money(l[1])}</td></tr>`).join("")}<tr><td><b>Total ex GST</b></td><td class="n"><b>${money(q.ex)}</b></td></tr><tr><td>GST</td><td class="n">${money(q.gst)}</td></tr><tr><td><b>Total inc GST</b></td><td class="n"><b>${money(q.inc)}</b></td></tr></tbody></table>
- <h4>To lock it in</h4><ul><li>A deposit of ${money(q.dep)} holds the date.</li><li>The balance is due 14 days before.</li><li>A refundable bond of ${money(q.bond)} is due with the balance.</li><li>All bar service is by the club's RSA-certified staff.</li></ul><p>Any questions, just reply to this email. We'd love to host you.</p><p>Hugo Moyes<br>Coburg Football Club</p><p class="fine">Sample quote with sample prices, for a demo.</p></div></article>`}
+ <h4>To lock it in</h4><ul><li>A deposit of ${money(q.dep)} holds the date.</li><li>The balance is due 14 days before.</li><li>A refundable bond of ${money(q.bond)} is due with the balance.</li><li>All bar service is by the club's RSA-certified staff.</li></ul><p>Should you have any questions, please reply to this email. We would be pleased to host you.</p><p>Kind regards,<br>Hugo Moyes<br>Coburg Football Club</p><p class="fine">Sample quote with sample prices, for a demo.</p></div></article>`}
 function rQuote(){const o=qOpts(),q=quote(o),d=$("#q-d").value;
  const cl=d?clashFor(d):[];
  $("#qavail").innerHTML=d?(cl.length?`<div class="avail bad"><b>⚠ Not available as asked.</b> ${esc(cl.join("; ").replace(/^./,c=>c.toUpperCase()))}. Offer another date.</div>`:`<div class="avail ok"><b>✓ Room free on ${fmtW(d)}.</b> No club event, hire or home game that day.</div>`):`<div class="avail ok">Pick a date to check the room.</div>`;
@@ -1190,7 +1256,7 @@ function route(h){if(h.startsWith("event=")){curE=h.slice(6);h="event"}render(h)
 function render(h){h=h||OPS.view();({calendar:rCal,events:rEvents,event:rEvent,hospitality:rHosp,hire:rHire,suppliers:rSup,ereports:rRep}[h]||(()=>OPS.home()))()}
 const copy=(t,m)=>{navigator.clipboard?.writeText(t).then(()=>toast(m),()=>toast("Couldn't copy: your browser blocked it."))};
 function chase(id){const e=E_(id),a=eRsvp(id).filter(r=>r.status==="Awaiting reply").map(r=>P_(r.partner_id)).filter(Boolean);
- copy(a.map(p=>p.contact_email).join("; ")+`\n\nSubject: ${e.event}: can you make it?\n\nHi there,\n\nA quick reminder that RSVPs for ${e.event} on ${fmtW(e.date)} close ${fmt(e.rsvp_by)}. You can reply in your Partner Portal or just reply to this email with names and any dietary needs.\n\nHope to see you there,\nHugo Moyes\nCoburg Football Club`,`Copied ${a.length} email addresses and a reminder email.`)}
+ copy(a.map(p=>p.contact_email).join("; ")+`\n\nSubject: Invitation reminder: ${e.event}, ${fmtW(e.date)}\n\nDear partner,\n\nThis is a reminder that RSVPs for ${e.event} on ${fmtW(e.date)} close on ${fmt(e.rsvp_by)}. You may respond through your partner portal, or by replying to this email with the names of your guests and any dietary requirements.\n\nWe look forward to welcoming you.\n\nKind regards,\nHugo Moyes\nCoburg Football Club`,`Copied ${a.length} email addresses and a reminder email.`)}
 document.addEventListener("click",ev=>{const t=ev.target.closest("button,a");if(!t)return;const d=t.dataset;
  if(d.ev){ev.preventDefault();openEvent(d.ev,d.sub||"tasks");return}
  if(d.hire){openHire(d.hire);return}
@@ -1199,6 +1265,8 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("button,a");if(
  if(d.es){eSub=d.es;rEvent();return}
  if(d.tdone){const x=S.EventTasks.find(z=>z.id===d.tdone);x.status="Done";demo("Task done");render();return}
  if(d.chase){chase(d.chase);return}
+ if(d.eapp){const x=E_(d.eapp);x.budget_approval=d.to;x.budget_approval_date=d.to==="Not sent"?"":TODAY;demo(`${x.event} budget: ${d.to.toLowerCase()}`);render();return}
+  if(d.ecopy){const x=E_(d.ecopy);copy(budText(x,emet(x)),"Copied the budget summary. Paste it into an email to the GM.");return}
  if(d.bbook){const b=S.EventBudget.find(z=>z.id===d.bbook);b.status="Booked";demo("Marked booked");render();return}
  const hs=(id,st,o)=>{const h=S.VenueHire.find(z=>z.id===id);h.status=st;Object.assign(h,o||{});demo(`${h.client}: ${st}`);render();if($("#drawer").classList.contains("on"))openHire(id)};
  if(d.hq){hs(d.hq,"Quoted");return}

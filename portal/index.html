@@ -141,10 +141,10 @@ details{margin-top:30px;font-size:15px;color:var(--mut)}summary{cursor:pointer;f
 <main>
 <section id="v-home"></section>
 <section id="v-deliverables" hidden><h2>Deliverables</h2><p class="lead">Everything in your package, when it happens, and proof once it's done.</p><div id="dseg"></div><div id="dk" class="kpis"></div><div id="dlist"></div></section>
-<section id="v-artwork" hidden><h2>Artwork</h2><p class="lead">The files we need from you for next season, with sizes and deadlines. Upload here and we'll check each one and let you know.</p><div id="alist"></div></section>
-<section id="v-events" hidden><h2>Events</h2><p class="lead">Functions and game days you're invited to. Let us know who's coming so we can look after them.</p><div id="elist"></div></section>
+<section id="v-artwork" hidden><h2>Artwork</h2><p class="lead">The files the club requires for next season, with specifications and deadlines. Once uploaded, each file will be checked and confirmed.</p><div id="alist"></div></section>
+<section id="v-events" hidden><h2>Events</h2><p class="lead">Functions and match days you are invited to. Please let us know who will attend.</p><div id="elist"></div></section>
 <section id="v-invoices" hidden><h2>Invoices</h2><p class="lead">What's been billed, what's paid and what's coming up. Amounts include GST.</p><div id="ik" class="kpis"></div><div id="ilist"></div></section>
-<section id="v-requests" hidden><h2>Ask the club</h2><p class="lead">Need extra tickets, a social post, a signage change or something else? Send it here and it goes straight to your club contact.</p>
+<section id="v-requests" hidden><h2>Ask the club</h2><p class="lead">For additional tickets, a social media post, a signage change or any other request, please send it here and it will go directly to your club contact.</p>
 <div class="grid"><div><h3 class="sr" style="font-size:18px;text-transform:uppercase;color:var(--navy);margin-bottom:10px">Your requests</h3><div id="qlist"></div></div>
 <form class="f box" id="qf" autocomplete="off"><h3>New request</h3>
 <label>What's it about?<select id="qt"><option>Extra tickets</option><option>Social media</option><option>Signage</option><option>Hospitality</option><option>Activation</option><option>Renewal</option><option>Invoice or payment</option><option>Something else</option></select></label>
@@ -189,10 +189,10 @@ let P=null,dSeason=LAST;
 
 /* Sponsor-friendly view of where their renewal is at. Internal stages like "At risk" are never shown. */
 function renewal(p){const st=p.renewal_stage,end=p.contract_end;
- if(st==="Renewed"){const multi=end>=SEASON+"-10-31";return{k:"good",t:multi?`You're with us through ${fmtY(end)}`:`You're locked in for ${SEASON}`,b:`Thank you for backing the Lions again. Your ${SEASON} deliverables are being scheduled now, and we'll need a few files from you before the season starts.`}}
- if(st==="Proposal sent"||st==="Negotiating")return{k:"act",t:`Your ${SEASON} proposal is with you`,b:`Your partnership ran to ${fmtY(end)}. ${CONTACT.name} has sent through a ${SEASON} proposal. If you have questions or want to change anything, send a note below or give ${CONTACT.name.split(" ")[0]} a call.`,cta:true};
- if(st==="Meeting booked")return{k:"act",t:`Let's lock in ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. We have a catch-up booked to talk about next season. Anything you'd like us to bring? Let us know below.`,cta:true};
- return{k:"act",t:`Time to talk about ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. We'd love to have you back. Your season report below shows what you got for your support in ${LAST}.`,cta:true}}
+ if(st==="Renewed"){const multi=end>=SEASON+"-10-31";return{k:"good",t:multi?`You're with us through ${fmtY(end)}`:`Confirmed for ${SEASON}`,b:`Thank you for renewing your partnership with the club. Your ${SEASON} deliverables are now being scheduled, and we will require some files from you before the season begins.`}}
+ if(st==="Proposal sent"||st==="Negotiating")return{k:"act",t:`Your ${SEASON} proposal is with you`,b:`Your partnership ran to ${fmtY(end)}. ${CONTACT.name} has sent through a ${SEASON} proposal. Should you have any questions or wish to discuss changes, please send a note below or call ${CONTACT.name}.`,cta:true};
+ if(st==="Meeting booked")return{k:"act",t:`Let's lock in ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. A meeting is booked to discuss next season. If there is anything you would like us to prepare, please let us know below.`,cta:true};
+ return{k:"act",t:`Time to talk about ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. We would welcome the opportunity to continue the partnership. Your season report below summarises what your support delivered in ${LAST}.`,cta:true}}
 const renewed=p=>p.renewal_stage==="Renewed";
 
 const mine=t=>D[t].filter(r=>r.partner_id===P.id);
@@ -216,7 +216,7 @@ function renderHome(){const r=renewal(P),first=String(P.contact_name).split(" ")
  const an=assetsNeeded();if(an.length){const fix=an.filter(a=>a.status==="Needs changes").length,nx=an.map(a=>a.due_date).sort()[0];todo.push(["artwork",an.length,`Send us ${plural(an.length,"file")} for ${SEASON}`,(fix?`${fix} needs a small fix. `:"")+`First one due ${fmt(nx)} (${when(days(nx))})`,true])}
  for(const x of openRsvps().filter(x=>days(x.e.rsvp_by)<=45))todo.push(["events",pd(x.e.date).getDate(),`RSVP to ${x.e.event}`,`${fmtL(x.e.date)}. Reply by ${fmt(x.e.rsvp_by)} (${when(days(x.e.rsvp_by))})`,days(x.e.rsvp_by)<=3]);
  for(const i of owing())todo.push(["invoices","$",`${i.status==="Overdue"?"Overdue: ":""}invoice ${i.invoice_no}`,`${money(invTotal(i))} due ${fmtY(i.due)}`,i.status==="Overdue"]);
- const later=openRsvps().filter(x=>days(x.e.rsvp_by)>45).length;if(later)todo.push(["events","+"+later,`${plural(later,"more event")} to RSVP to later`,"No rush, replies open for a while yet",false]);
+ const later=openRsvps().filter(x=>days(x.e.rsvp_by)>45).length;if(later)todo.push(["events","+"+later,`${plural(later,"more event")} to RSVP to later`,"Replies are open for some time yet",false]);
  const ans=mine("Requests").filter(q=>q.response&&q.status!=="Done");for(const q of ans)todo.push(["requests","Re",`The club replied about: ${q.type.toLowerCase()}`,q.response.slice(0,90)+(q.response.length>90?"…":""),false]);
  const nextEv=myRsvps().filter(x=>days(x.e.date)>=0&&x.status!=="Declined")[0];
  const pk=D.Packages.find(k=>k.package.toLowerCase().startsWith(String(P.tier).toLowerCase()));
@@ -225,7 +225,7 @@ function renderHome(){const r=renewal(P),first=String(P.contact_name).split(" ")
  <div class="hero"><span class="tier">${esc(P.tier)} Partner</span><h3>G'day ${esc(first)}</h3><p>Welcome to the ${esc(P.partner)} partner portal. Everything about your partnership with the Lions, in one place.</p>
  <div class="facts"><div><b>${fmtY(P.contract_start)}</b><span>current agreement started</span></div><div><b>${fmtY(P.contract_end)}</b><span>current agreement ends</span></div><div><b>${done} of ${d26.length}</b><span>${LAST} deliverables delivered</span></div>${nextEv?`<div><b>${fmt(nextEv.e.date)}</b><span>next event: ${esc(nextEv.e.event)}</span></div>`:""}</div></div>
  <div class="notice ${r.k}"><h3>${esc(r.t)}</h3><p>${esc(r.b)}</p>${r.cta?`<p><a class="btn sm" href="#requests" data-req="Renewal">Send a note about ${SEASON}</a> <a class="btn sm g" href="#report">See your ${LAST} report</a></p>`:""}</div>
- <div class="grid"><div class="box"><h3>Your to-do list</h3>${todo.length?`<ul class="todo">${todo.map(([v,ic,t,s,urg])=>`<li><a href="#${v}"><span class="ic${urg?" r":""}" aria-hidden="true">${esc(ic)}</span><span><strong>${esc(t)}</strong><small>${esc(s)}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join("")}</ul>`:`<p class="empty">Nothing for you to do right now. Enjoy the off-season!</p>`}</div>
+ <div class="grid"><div class="box"><h3>Your to-do list</h3>${todo.length?`<ul class="todo">${todo.map(([v,ic,t,s,urg])=>`<li><a href="#${v}"><span class="ic${urg?" r":""}" aria-hidden="true">${esc(ic)}</span><span><strong>${esc(t)}</strong><small>${esc(s)}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join("")}</ul>`:`<p class="empty">There is nothing that requires your attention at present.</p>`}</div>
  <div><div class="box"><h3>Your club contact</h3><div class="contact"><div class="avatar" aria-hidden="true">HM</div><p><strong>${CONTACT.name}</strong><br><small>${CONTACT.role}, Coburg FC</small><br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a> · ${CONTACT.phone}</p></div><p class="note" style="margin:10px 0 0">Sample contact details.</p></div>
  <div class="box"><h3>What's in your package</h3><ul class="inc">${incs.map(x=>`<li>${esc(x[0].toUpperCase()+x.slice(1))}</li>`).join("")}</ul></div></div></div>`}
 
@@ -250,7 +250,7 @@ function renderArt(){const A=mine("Assets");
 function renderEvents(){const R=myRsvps();const allE=D.Events.filter(e=>days(e.date)>=0).sort((a,b)=>pd(a.date)-pd(b.date));
  $("#elist").innerHTML=allE.map(e=>{const r=R.find(x=>x.event_id===e.id),d=pd(e.date),closed=days(e.rsvp_by)<0;
   let body;
-  if(!r)body=`<p class="note">Not part of your package. Want to come along? <a href="#requests" data-req="Extra tickets" data-txt="Could we get tickets to ${esc(e.event)} (${fmt(e.date)})?">Ask about tickets</a></p>`;
+  if(!r)body=`<p class="note">Not part of your package. Please let us know if you would like to attend. <a href="#requests" data-req="Extra tickets" data-txt="Could we get tickets to ${esc(e.event)} (${fmt(e.date)})?">Ask about tickets</a></p>`;
   else if(r.status==="Attending"&&!r._edit)body=`<p><span class="chip ok">You're coming</span> ${plural(num(r.guests),"guest")}${r.names?`: ${esc(r.names)}`:""}${r.dietary?`. Dietary: ${esc(r.dietary)}`:""}</p>${closed?"":`<button class="btn sm g" type="button" data-edit="${esc(r.id)}">Change RSVP</button>`}`;
   else if(r.status==="Declined"&&!r._edit)body=`<p><span class="chip">You can't make it</span></p>${closed?"":`<button class="btn sm g" type="button" data-edit="${esc(r.id)}">Change RSVP</button>`}`;
   else if(closed)body=`<p class="note">RSVPs have closed. Call ${CONTACT.name.split(" ")[0]} if you'd still like to come.</p>`;
@@ -283,7 +283,7 @@ function renderReport(){const L=dels(LAST),done=L.filter(d=>d.status==="Done"),m
  <h4>The club's ${LAST} season</h4><div class="stats">${STATS.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
  <h4>What we delivered</h4><table><thead><tr><th>Item</th><th>Type</th><th>When</th></tr></thead><tbody>${done.filter(d=>d.category!=="Reporting").map(d=>`<tr><td>${esc(d.deliverable)}</td><td>${esc(d.category)}</td><td>${fmtY(d.due_date)}</td></tr>`).join("")}</tbody></table>
  ${miss.length?`<h4>What we owe you</h4><p>We didn't get to everything. These will be made up to you in ${SEASON} at no cost:</p><ul>${miss.map(d=>`<li>${esc(d.deliverable)}</li>`).join("")}</ul>`:""}
- <h4>Looking ahead to ${SEASON}</h4><p>${renewed(P)?`You're confirmed for ${SEASON}, thank you. We'll be in touch about artwork and your first events of the year.`:`We'd love to have ${esc(P.partner)} with us again in ${SEASON}. ${CONTACT.name} will be in touch, or reach out any time on ${CONTACT.email}.`}</p>
+ <h4>Looking ahead to ${SEASON}</h4><p>${renewed(P)?`Thank you for confirming your partnership for ${SEASON}. We will be in touch shortly regarding artwork and the first events of the year.`:`We would welcome ${esc(P.partner)} as a partner again in ${SEASON}. ${CONTACT.name} will be in touch, or you may contact the club at any time on ${CONTACT.email}.`}</p>
  <p>Go Lions,<br><strong>${CONTACT.name}</strong><br>Coburg Football Club</p>
  <p class="fine">Sample report. Partner figures are made up for this demo. Club-wide figures to be checked before real use.</p></div></article>`}
 
@@ -319,7 +319,7 @@ document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.datas
  Object.assign(a,{status:"Received",file_name:f.name,uploaded_date:iso(today),club_note:""});renderArt();renderNav();renderHome();toast(`Got it: ${f.name}. We'll check it and let you know. (Demo: not saved.)`)});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
  if(f.dataset.rsvp){const r=D.RSVPs.find(x=>x.id===f.dataset.rsvp),go=f.go.value==="yes";Object.assign(r,{status:go?"Attending":"Declined",guests:go?+f.n.value:0,names:f.names.value.trim(),dietary:f.diet.value.trim(),responded:iso(today),_edit:false});
-  renderEvents();renderNav();renderHome();toast(go?"Thanks, see you there. (Demo: not saved.)":"Thanks for letting us know. (Demo: not saved.)")}
+  renderEvents();renderNav();renderHome();toast(go?"Thanks, see you there. (Demo: not saved.)":"Thank you, your response has been received. (Demo: not saved.)")}
  if(f.id==="qf"){const s=$("#qs").value.trim();if(!s)return;D.Requests.push({id:"Q"+Date.now(),partner_id:P.id,date:iso(today),type:$("#qt").value,summary:s,needed_by:$("#qd").value,status:"New",response:""});
   f.reset();renderReq();toast(`Sent to ${CONTACT.name}. You'll hear back within two business days. (Demo: not saved.)`)}});
 setPartner(new URLSearchParams(location.search).get("p"),true);
