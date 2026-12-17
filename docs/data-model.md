@@ -1,10 +1,12 @@
-# Coburg FC Partner Hub: data model
+# Coburg FC Ops Hub: data model
 
-The Partner Hub (staff tool, `index.html`) and the Partner Portal (sponsor view, `portal/`) read the same spreadsheet. Each tab below is one table. The first row holds the column names, and both tools look columns up **by name**, so:
+The Ops Hub (staff tool, `index.html`: sponsors, events, room hire) and the Partner Portal (sponsor view, `portal/`) read one spreadsheet. The sample copy of every tab lives in `src/data.json`; `python3 src/build.py` rebuilds both pages from it. Each tab below is one table. The first row holds the column names, and both tools look columns up **by name**, so:
 
 - don't rename or delete columns or tabs
 - new columns can be added at the end of a tab
 - every sample row has `is_sample = SAMPLE`; delete those rows (keep the header) to go live
+- every row that the hub edits needs a unique `id`: the live hub finds the row by `id` at the moment it saves and writes only the cells that changed, so sorting, filtering or editing other columns in the Sheet is safe
+- don't leave blank rows in the middle of a tab: new rows are added after the last filled row
 
 Dates are `YYYY-MM-DD`. Money is in Australian dollars, ex GST unless the column says otherwise. IDs are short text keys (`P01`, `D001`, …) and are never reused.
 
@@ -94,7 +96,9 @@ The instalment schedule. Invoices are still raised in the club's accounting syst
 
 ### Prospects
 New-business pipeline (target: 10+ new partners a year).
-`id (X01…), business, industry, source, contact_name, contact_email, stage (Identified, Approached, Meeting booked, Proposal sent, Won, Not now), est_value, package_interest, last_contact, next_action, next_action_date, owner, partner_id (filled when won), notes, is_sample`
+`id (X01…), business, industry, source, contact_name, contact_email, stage (Identified, Approached, Meeting booked, Proposal sent, Won, Not now), est_value, package_interest, last_contact, next_action, next_action_date, owner, partner_id (filled when won), notes, is_sample, suburb, website, why_fit, pitch_angle, priority (A, B, C)`
+
+`package_interest`: Platinum, Gold, Bronze, Partner, Naming rights, Tailored, In-kind, Grant. The researched prospect list (a separate Sheet, ids from X101) uses the same columns, so its rows can be copied straight in.
 
 The hub flags a prospect when its industry is in `Settings.blocked_industries` (club policy: no gambling) or matches a partner whose tier is in `Settings.exclusive_tiers`.
 
@@ -122,9 +126,72 @@ What each package delivers; the template for season setup.
 - NamingRights: `id, naming_right, price_per_season, status (Available, Held, Sold), holder_partner_id, is_sample, season`
 - Settings (key/value): `season, today_override, revenue_target_2027, new_partner_target, renewal_window_days, blocked_industries, exclusive_tiers, fixture_note, season_start`
 
-## Partner Portal tabs (owned by the portal)
+## Partner Portal tabs
 
 - Assets: `id, partner_id, asset, spec, due_date, status (Needed, Needs changes, Received, Approved), file_name, uploaded_date, club_note, is_sample`
-- Events: `id, event, date, time, venue, rsvp_by, description, who, allocation_rule, is_sample`
-- RSVPs: `id, event_id, partner_id, allocation, status (Awaiting reply, Attending, Declined), guests, names, dietary, responded, is_sample`
 - Requests: `id, partner_id, date, type, summary, needed_by, status (New, In progress, Done, Declined), response, is_sample`
+
+The portal is built with internal fields removed: no renewal stage beyond Renewed / Proposal sent / Meeting booked / Open, no values, notes or next actions, and Lost partners are left out. In the real version the server sends each sponsor only their own rows.
+
+## How the events tables connect
+
+```
+TaskTemplates ──(copied when an event is created)──▶ EventTasks ──▶ Events ◀── RunSheet
+                                                                    ▲  ▲  ▲
+                                             RSVPs ──▶ Partners ────┘  │  └── EventBudget ──▶ Suppliers ──▶ Partners
+VenueHire ──▶ Partners (partner bookings)       Fixtures (home games block the room)
+HireRates: price list used by the quote builder
+```
+
+## Events, functions and room hire tabs
+
+### Events (shared with the Partner Portal)
+The portal's columns come first (`id, event, date, time, venue, rsvp_by, description, who, allocation_rule, is_sample`); the events hub adds:
+
+| column | meaning |
+|---|---|
+| type | Club function, Partner event, Match day hospitality, Fundraiser, Community |
+| status | Idea, Planning, Confirmed, Done, Cancelled |
+| owner | club staff member running it |
+| capacity | seats / tickets available |
+| ticket_price_inc_gst | public ticket price |
+| tickets_sold | from the ticketing system (Intix) |
+| template | which TaskTemplates checklist it was built from |
+| partner_id | presenting / naming partner → Partners.id |
+| debrief | what worked and what to change next time |
+
+### RSVPs (shared with the Partner Portal)
+`id, event_id, partner_id, allocation, status (Awaiting reply, Attending, Declined), guests, names, dietary, responded, is_sample`
+
+### EventTasks
+`id, event_id, task, due_date, owner (Events, Commercial, Digital & media, Ground ops, Finance), status (To do, Doing, Done), notes, is_sample`
+
+### TaskTemplates
+`template, days_before, task, owner, is_sample`. `days_before` counts back from the event date (negative = after the event). Edit these to change the checklist every new event gets.
+
+### RunSheet
+`id, event_id, time, item, who, location, notes, is_sample`
+
+### EventBudget
+`id, event_id, line, type (Income, Cost), category, budget, actual, supplier_id, status (Estimate, Quoted, Booked, Paid), notes, is_sample`
+
+### Suppliers
+`id, supplier, category, contact_name, contact_email, phone, partner_id, notes, is_sample`. When `partner_id` is set the supplier is also a club partner: book them first.
+
+### VenueHire (Parkview Room)
+`id, enquiry_date, client, contact_name, contact_email, phone, event_type, date, start, end, guests, package, quote_ex_gst, deposit, deposit_paid, balance_due, status (Enquiry, Quoted, Deposit paid, Confirmed, Completed, Lost), partner_id, source, notes, is_sample`
+
+Revenue counts once a deposit is paid. The hub flags a booking when the room is already taken that day or it's a home game (the room is used for match day hospitality).
+
+### HireRates
+`item, unit (booking, hour, head, percent), price_ex_gst, notes, is_sample`
+
+### Settings keys used by the events side
+`facility_hire_target_2027, parkview_capacity, events_net_target_2027, hire_reply_within_days`
+
+### Calendar
+Club calendar entries that aren't events, hires or fixtures: sponsor deadlines and renewal windows, public holidays, AFL key dates and Parkview Room closures. Shown on the Events calendar. Dates here are real (not shifted in the demo).
+`id, date, end_date, category (Sponsor touchpoint, Public holiday, AFL key date, Parkview blackout), title, details, status, source, parkview_blocked (Yes, No), is_sample`
+A `Parkview blackout` row with `parkview_blocked = Yes` blocks the room. Entries longer than a week show on their first and last day only.
+
+The hub also flags a club event booked in the Parkview Room on a home game day, unless it's match day hospitality.

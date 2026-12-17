@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coburg FC Partner Portal (demo)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#00143A;--navy2:#01245E;--red:#CF2E2E;--red2:#B3112C;--bg:#F4F4F4;--card:#fff;--ink:#111;--mut:#5d6470;--line:#E6E6E6;--ok:#1f7a44;--okbg:#e5f4ea;--warn:#8a4d00;--warnbg:#fff1dc;--bad:#B3112C;--badbg:#fbe5e8;--chip:#eef1f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Roboto Condensed",Arial Narrow,sans-serif;margin:0;line-height:1.1}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:var(--navy2)}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--red)}
+.top{max-width:1100px;margin:auto;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.top img{width:46px;height:auto;flex:none}
+.top h1{font-size:clamp(22px,4vw,32px);text-transform:uppercase;letter-spacing:.3px}
+.top p{margin:0;color:#c9d3e6;font-size:14px}
+.sample{background:var(--red);color:#fff;font-size:14px;padding:8px 16px}
+.sample .in{max-width:1100px;margin:auto;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.sample select{padding:6px 8px;border-radius:4px;border:0;min-height:38px;max-width:100%}
+nav{background:var(--navy2);position:sticky;top:0;z-index:5}
+nav .in{max-width:1100px;margin:auto;padding:0 8px;display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#dfe6f3;text-decoration:none;font:500 14px Roboto;text-transform:uppercase;padding:14px 12px;white-space:nowrap;border-bottom:3px solid transparent;position:relative}
+nav a[aria-current=page]{color:#fff;border-color:var(--red)}
+nav a .n{display:inline-block;background:var(--red);color:#fff;border-radius:9px;font-size:11px;line-height:17px;min-width:17px;text-align:center;padding:0 5px;margin-left:5px;vertical-align:1px}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+h2{font-size:24px;text-transform:uppercase;margin:0 0 12px;padding-bottom:6px;border-bottom:3px solid var(--red);display:inline-block}
+.lead{margin:-4px 0 16px;color:var(--mut);max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.box+.box{margin-top:16px}
+.box h3{font-size:18px;text-transform:uppercase;margin-bottom:10px;color:var(--navy)}
+.hero{background:var(--navy2);color:#fff;border-radius:6px;padding:20px;border-bottom:4px solid var(--red);margin-bottom:16px}
+.hero h3{font-size:clamp(26px,4.5vw,36px);text-transform:uppercase}
+.hero p{margin:6px 0 0;color:#dbe3f2}
+.hero .tier{display:inline-block;background:var(--red);color:#fff;font:700 13px "Roboto Condensed";text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:3px;margin-bottom:8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.facts div{background:rgba(255,255,255,.08);border-radius:4px;padding:8px 10px}
+.facts b{display:block;font:700 19px/1.2 "Roboto Condensed"}.facts span{font-size:13px;color:#c9d3e6}
+.notice{border-radius:6px;padding:14px 16px;margin-bottom:16px;border-left:5px solid var(--navy2);background:#e8eef9}
+.notice.good{border-color:var(--ok);background:var(--okbg)}.notice.act{border-color:var(--red);background:var(--badbg)}
+.notice h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
+.notice p{margin:0 0 8px}.notice p:last-child{margin:0}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{border-bottom:1px solid var(--line)}.todo li:last-child{border:0}
+.todo a{display:flex;gap:12px;align-items:center;padding:11px 2px;color:inherit;text-decoration:none}
+.todo a:hover strong{text-decoration:underline}
+.todo .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--navy2);font:700 15px "Roboto Condensed"}
+.todo .ic.r{background:var(--red);color:#fff}
+.todo small{display:block;color:var(--mut);font-size:14px}
+.todo .go{margin-left:auto;color:var(--mut);font-size:20px}
+.empty{color:var(--mut);padding:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.k b{display:block;font:700 clamp(24px,3.2vw,30px)/1.1 "Roboto Condensed";color:var(--navy)}
+.k span{color:var(--mut);font-size:14px}.k.red b{color:var(--bad)}
+.track{height:12px;border-radius:6px;background:var(--chip);overflow:hidden;margin:6px 0 2px}.track i{display:block;height:100%;background:var(--ok)}
+.contact{display:flex;gap:12px;align-items:center}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 20px "Roboto Condensed"}
+.contact p{margin:0}.contact small{color:var(--mut)}
+ul.inc{margin:0;padding-left:20px}ul.inc li{margin:3px 0}
+.chip{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:11px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.navy{background:#e1e8f6;color:var(--navy2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin-bottom:14px;background:var(--card)}
+.seg button{border:0;background:none;padding:9px 16px;min-height:42px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--navy2);color:#fff}
+.group{margin-bottom:18px}
+.group h3{font-size:16px;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 14px;margin-bottom:8px;flex-wrap:wrap}
+.item .t{flex:1 1 220px}.item .t strong{display:block;line-height:1.3}.item .t small{color:var(--mut);font-size:14px}
+.item .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--red);color:#fff;border:0;border-radius:4px;padding:9px 16px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--red2)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.s{background:var(--navy2)}.btn.s:hover{background:var(--navy)}
+.btn.g{background:var(--card);color:var(--navy2);border:1px solid #c8d1e2}.btn.g:hover{background:var(--chip)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.ev{display:flex;gap:14px;align-items:flex-start}
+.date{flex:none;width:62px;text-align:center;border-radius:4px;overflow:hidden;background:var(--navy);color:#fff;font-family:"Roboto Condensed"}
+.date b{display:block;font-size:26px;line-height:1.1;padding-top:6px}.date span{display:block;font-size:13px;text-transform:uppercase;padding-bottom:4px}.date i{display:block;font-style:normal;background:var(--red);font-size:12px;padding:2px 0}
+.ev h3{font-size:20px;text-transform:uppercase;color:var(--navy)}
+.ev p{margin:4px 0}.ev .meta{color:var(--mut);font-size:14px}
+.rsvp{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+form.f label,.rsvp label{display:block;font-size:14px;color:var(--mut);margin-bottom:10px}
+form.f input,form.f select,form.f textarea,.rsvp input,.rsvp select{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid #cfd5df;border-radius:4px;background:#fff;color:var(--ink);min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px;border:1px solid var(--line);border-radius:6px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:700 13px "Roboto Condensed";text-transform:uppercase;color:var(--mut);background:#fafafa}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:10px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td.n{white-space:normal}}
+.note{font-size:14px;color:var(--mut)}
+.upl{position:relative;overflow:hidden}.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.upl:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.cnote{background:var(--warnbg);border-radius:4px;padding:8px 10px;font-size:14px;margin-top:8px;flex-basis:100%}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:5px;border-left:4px solid var(--red);font-size:15px;z-index:20;display:none;max-width:92vw}
+#modal{position:fixed;inset:0;background:rgba(0,10,30,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal.on{display:flex}
+#mbox{background:#fff;border-radius:8px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+#mbox .mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#mbox .mh h3{font-size:19px;text-transform:uppercase;color:var(--navy)}
+#mbox .mh button{margin-left:auto;background:none;border:1px solid var(--line);border-radius:4px;min-width:44px;min-height:44px;font-size:20px}
+#mbox .mb{padding:16px}
+#mbox svg{width:100%;height:auto;display:block;border-radius:4px}
+/* season report */
+.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.doc .dh{background:var(--navy);color:#fff;padding:24px;border-bottom:5px solid var(--red);display:flex;gap:16px;align-items:center}
+.doc .dh img{width:66px}.doc .dh h3{font:700 clamp(24px,4vw,32px)/1.05 "Roboto Condensed";text-transform:uppercase}
+.doc .dh p{margin:4px 0 0;color:#c9d3e6;font-size:14px}
+.doc .db{padding:20px 24px 24px}
+.doc h4{font:700 19px "Roboto Condensed";text-transform:uppercase;color:var(--navy);margin:22px 0 10px;border-bottom:2px solid var(--red);display:inline-block}
+.doc .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.doc .stats div{background:#F4F4F4;border-radius:4px;padding:10px}.doc .stats b{display:block;font:700 26px/1.1 "Roboto Condensed";color:var(--navy2)}.doc .stats span{font-size:13px;color:#444}
+.doc table{font-size:14px}
+.doc .fine{font-size:12px;color:#666;margin-top:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+details{margin-top:30px;font-size:15px;color:var(--mut)}summary{cursor:pointer;font-weight:500;color:var(--ink)}
+[hidden]{display:none!important}
+@media print{
+ header,nav,.sample,.acts,details,.toast,#modal,section:not(#v-report){display:none!important}
+ body{background:#fff}main{padding:0;max-width:none}.doc{border:0}
+ .doc .dh,.doc .stats div,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #v-report h2,#v-report .lead{display:none}
+ #v-report{display:block!important}
+}
+</style></head>
+<body>
+<header><div class="top">
+<img src="__CREST__" alt="Coburg Lions crest" width="46">
+<div><h1>Partner Portal</h1><p id="sub">Coburg Football Club</p></div>
+</div></header>
+<div class="sample"><div class="in"><strong>Demo with sample data.</strong><span>Every business, person, amount and date is made up. Nothing you enter is saved.</span>
+<label>View as <select id="who" aria-label="View the portal as this sample partner"></select></label></div></div>
+<nav aria-label="Portal sections"><div class="in" id="nav"></div></nav>
+<main>
+<section id="v-home"></section>
+<section id="v-deliverables" hidden><h2>Deliverables</h2><p class="lead">Everything in your package, when it happens, and proof once it's done.</p><div id="dseg"></div><div id="dk" class="kpis"></div><div id="dlist"></div></section>
+<section id="v-artwork" hidden><h2>Artwork</h2><p class="lead">The files we need from you for next season, with sizes and deadlines. Upload here and we'll check each one and let you know.</p><div id="alist"></div></section>
+<section id="v-events" hidden><h2>Events</h2><p class="lead">Functions and game days you're invited to. Let us know who's coming so we can look after them.</p><div id="elist"></div></section>
+<section id="v-invoices" hidden><h2>Invoices</h2><p class="lead">What's been billed, what's paid and what's coming up. Amounts include GST.</p><div id="ik" class="kpis"></div><div id="ilist"></div></section>
+<section id="v-requests" hidden><h2>Ask the club</h2><p class="lead">Need extra tickets, a social post, a signage change or something else? Send it here and it goes straight to your club contact.</p>
+<div class="grid"><div><h3 class="sr" style="font-size:18px;text-transform:uppercase;color:var(--navy);margin-bottom:10px">Your requests</h3><div id="qlist"></div></div>
+<form class="f box" id="qf" autocomplete="off"><h3>New request</h3>
+<label>What's it about?<select id="qt"><option>Extra tickets</option><option>Social media</option><option>Signage</option><option>Hospitality</option><option>Activation</option><option>Renewal</option><option>Invoice or payment</option><option>Something else</option></select></label>
+<label>Details<textarea id="qs" rows="4" required placeholder="Tell us what you need"></textarea></label>
+<label>Needed by (optional)<input id="qd" type="date"></label>
+<button class="btn" type="submit">Send request</button></form></div></section>
+<section id="v-report" hidden><h2>Season report</h2><p class="lead">Your end-of-season summary. Print it or save it as a PDF to share with your team.</p>
+<div class="acts"><button class="btn s" type="button" id="print">Print or save as PDF</button></div><div id="report"></div></section>
+<details><summary>About this demo</summary>
+<p>This is a demo of a partner portal for Coburg FC partners, built by Hugo Moyes. Use "View as" at the top to see the portal through the eyes of different sample partners. In the full version, each partner gets their own private link and only sees their own partnership. Uploads, RSVPs and requests go straight to the club's partner tracker.</p></details>
+</main>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div id="mbox"><div class="mh"><h3 id="mt"></h3><button type="button" id="mclose" aria-label="Close">×</button></div><div class="mb" id="mbody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v??"").replace(/[$,\s]/g,""));return isNaN(n)?0:n};
+const money=n=>"$"+Math.round(n).toLocaleString("en-AU");
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const m=String(s||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=new Date();today.setHours(0,0,0,0);
+const days=s=>{const d=pd(s);return d?Math.round((d-today)/864e5):null};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""};
+const fmtY=s=>{const d=pd(s);return d?d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}):""};
+const fmtL=s=>{const d=pd(s);return d?d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):""};
+const when=n=>n===0?"today":n===1?"tomorrow":n===-1?"yesterday":n<0?`${-n} days ago`:`in ${n} days`;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+
+/* Keep the demo current: move every sample date on by whole weeks since the sample was made (same rule as the Ops Hub). */
+{const sh=Math.floor(Math.round((today-pd(D.anchor))/864e5)/7)*7;if(sh>0){const mv=s=>{const d=pd(s);if(!d)return s;d.setDate(d.getDate()+sh);return iso(d)};
+ for(const t in D)if(Array.isArray(D[t]))for(const r of D[t])for(const k in r)if(typeof r[k]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[k]))r[k]=mv(r[k])}}
+
+const SEASON="2027",LAST="2026";
+const CONTACT={name:"Hugo Moyes",role:"Partnerships",email:"hugo@example.com",phone:"0400 000 000"};
+const STATS=[["1,032","members in 2026, up 60%"],["1,971","best home crowd (Rd 9 v Carlton)"],["62,348+","TV audience across three broadcast games"],["303.2K","social accounts reached"]];
+const partners=D.Partners.filter(p=>p.renewal_stage!=="Lost").sort((a,b)=>a.partner.localeCompare(b.partner));
+let P=null,dSeason=LAST;
+
+/* Sponsor-friendly view of where their renewal is at. Internal stages like "At risk" are never shown. */
+function renewal(p){const st=p.renewal_stage,end=p.contract_end;
+ if(st==="Renewed"){const multi=end>=SEASON+"-10-31";return{k:"good",t:multi?`You're with us through ${fmtY(end)}`:`You're locked in for ${SEASON}`,b:`Thank you for backing the Lions again. Your ${SEASON} deliverables are being scheduled now, and we'll need a few files from you before the season starts.`}}
+ if(st==="Proposal sent"||st==="Negotiating")return{k:"act",t:`Your ${SEASON} proposal is with you`,b:`Your partnership ran to ${fmtY(end)}. ${CONTACT.name} has sent through a ${SEASON} proposal. If you have questions or want to change anything, send a note below or give ${CONTACT.name.split(" ")[0]} a call.`,cta:true};
+ if(st==="Meeting booked")return{k:"act",t:`Let's lock in ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. We have a catch-up booked to talk about next season. Anything you'd like us to bring? Let us know below.`,cta:true};
+ return{k:"act",t:`Time to talk about ${SEASON}`,b:`Your partnership ran to ${fmtY(end)}. We'd love to have you back. Your season report below shows what you got for your support in ${LAST}.`,cta:true}}
+const renewed=p=>p.renewal_stage==="Renewed";
+
+const mine=t=>D[t].filter(r=>r.partner_id===P.id);
+function dels(season){return mine("Deliverables").filter(d=>String(d.season)===season)}
+const DSTAT={Done:["Delivered","ok"],Missed:["Make-good owed","warn"],Scheduled:["Scheduled","navy"],Due:["Coming up","navy"],"Not started":["Coming up","navy"]};
+function dstat(d){if(d.category==="Reporting"&&String(d.season)===LAST&&d.status!=="Done")return["Ready in this portal","ok"];return DSTAT[d.status]||[d.status,""]}
+function myRsvps(){return mine("RSVPs").map(r=>({...r,e:D.Events.find(e=>e.id===r.event_id)})).filter(r=>r.e).sort((a,b)=>pd(a.e.date)-pd(b.e.date))}
+function openRsvps(){return myRsvps().filter(r=>r.status==="Awaiting reply"&&days(r.e.rsvp_by)>=0)}
+function assetsNeeded(){return renewed(P)?mine("Assets").filter(a=>a.status==="Needed"||a.status==="Needs changes"):[]}
+const invTotal=i=>num(i.amount_ex_gst)*1.1;
+for(const i of D.Invoices)if(i.status==="Sent"&&days(i.due)<0)i.status="Overdue";
+function owing(){return mine("Invoices").filter(i=>i.status==="Sent"||i.status==="Overdue")}
+
+const VIEWS=[["home","Home"],["deliverables","Deliverables"],["artwork","Artwork"],["events","Events"],["invoices","Invoices"],["requests","Ask the club"],["report","Season report"]];
+function renderNav(){const badge={artwork:assetsNeeded().length,events:openRsvps().length,invoices:owing().filter(i=>i.status==="Overdue").length};
+ const cur=view();$("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':""}>${l}${badge[k]?`<span class="n" aria-label="${badge[k]} to do">${badge[k]}</span>`:""}</a>`).join("")}
+
+function renderHome(){const r=renewal(P),first=String(P.contact_name).split(" ")[0];
+ const d26=dels(LAST),done=d26.filter(d=>d.status==="Done").length;
+ const todo=[];
+ const an=assetsNeeded();if(an.length){const fix=an.filter(a=>a.status==="Needs changes").length,nx=an.map(a=>a.due_date).sort()[0];todo.push(["artwork",an.length,`Send us ${plural(an.length,"file")} for ${SEASON}`,(fix?`${fix} needs a small fix. `:"")+`First one due ${fmt(nx)} (${when(days(nx))})`,true])}
+ for(const x of openRsvps().filter(x=>days(x.e.rsvp_by)<=45))todo.push(["events",pd(x.e.date).getDate(),`RSVP to ${x.e.event}`,`${fmtL(x.e.date)}. Reply by ${fmt(x.e.rsvp_by)} (${when(days(x.e.rsvp_by))})`,days(x.e.rsvp_by)<=3]);
+ for(const i of owing())todo.push(["invoices","$",`${i.status==="Overdue"?"Overdue: ":""}invoice ${i.invoice_no}`,`${money(invTotal(i))} due ${fmtY(i.due)}`,i.status==="Overdue"]);
+ const later=openRsvps().filter(x=>days(x.e.rsvp_by)>45).length;if(later)todo.push(["events","+"+later,`${plural(later,"more event")} to RSVP to later`,"No rush, replies open for a while yet",false]);
+ const ans=mine("Requests").filter(q=>q.response&&q.status!=="Done");for(const q of ans)todo.push(["requests","Re",`The club replied about: ${q.type.toLowerCase()}`,q.response.slice(0,90)+(q.response.length>90?"…":""),false]);
+ const nextEv=myRsvps().filter(x=>days(x.e.date)>=0&&x.status!=="Declined")[0];
+ const pk=D.Packages.find(k=>k.package.toLowerCase().startsWith(String(P.tier).toLowerCase()));
+ const incs=pk&&!/^\(|custom/.test(pk.price_ex_gst)?pk.inclusions.split(/,\s*/):[...new Set(d26.map(d=>d.deliverable))];
+ $("#v-home").innerHTML=`
+ <div class="hero"><span class="tier">${esc(P.tier)} Partner</span><h3>G'day ${esc(first)}</h3><p>Welcome to the ${esc(P.partner)} partner portal. Everything about your partnership with the Lions, in one place.</p>
+ <div class="facts"><div><b>${fmtY(P.contract_start)}</b><span>current agreement started</span></div><div><b>${fmtY(P.contract_end)}</b><span>current agreement ends</span></div><div><b>${done} of ${d26.length}</b><span>${LAST} deliverables delivered</span></div>${nextEv?`<div><b>${fmt(nextEv.e.date)}</b><span>next event: ${esc(nextEv.e.event)}</span></div>`:""}</div></div>
+ <div class="notice ${r.k}"><h3>${esc(r.t)}</h3><p>${esc(r.b)}</p>${r.cta?`<p><a class="btn sm" href="#requests" data-req="Renewal">Send a note about ${SEASON}</a> <a class="btn sm g" href="#report">See your ${LAST} report</a></p>`:""}</div>
+ <div class="grid"><div class="box"><h3>Your to-do list</h3>${todo.length?`<ul class="todo">${todo.map(([v,ic,t,s,urg])=>`<li><a href="#${v}"><span class="ic${urg?" r":""}" aria-hidden="true">${esc(ic)}</span><span><strong>${esc(t)}</strong><small>${esc(s)}</small></span><span class="go" aria-hidden="true">›</span></a></li>`).join("")}</ul>`:`<p class="empty">Nothing for you to do right now. Enjoy the off-season!</p>`}</div>
+ <div><div class="box"><h3>Your club contact</h3><div class="contact"><div class="avatar" aria-hidden="true">HM</div><p><strong>${CONTACT.name}</strong><br><small>${CONTACT.role}, Coburg FC</small><br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a> · ${CONTACT.phone}</p></div><p class="note" style="margin:10px 0 0">Sample contact details.</p></div>
+ <div class="box"><h3>What's in your package</h3><ul class="inc">${incs.map(x=>`<li>${esc(x[0].toUpperCase()+x.slice(1))}</li>`).join("")}</ul></div></div></div>`}
+
+function renderDel(){const has27=dels(SEASON).length;if(!has27)dSeason=LAST;
+ $("#dseg").innerHTML=`<div class="seg" role="group" aria-label="Season"><button type="button" data-season="${LAST}" aria-pressed="${dSeason===LAST}">${LAST} season</button><button type="button" data-season="${SEASON}" aria-pressed="${dSeason===SEASON}"${has27?"":" disabled title=\"Available once your "+SEASON+" partnership is confirmed\""}>${SEASON} season</button></div>`;
+ const L=dels(dSeason),done=L.filter(d=>d.status==="Done").length,miss=L.filter(d=>d.status==="Missed").length,reach=L.reduce((a,d)=>a+num(d.reach),0);
+ $("#dk").innerHTML=`<div class="k"><b>${done} of ${L.length}</b><span>delivered</span><div class="track"><i style="width:${L.length?done/L.length*100:0}%"></i></div></div>`+
+  (dSeason===LAST?`<div class="k"><b>${reach?reach.toLocaleString("en-AU"):"–"}</b><span>people reached by your posts and EDMs</span></div>`+(miss?`<div class="k"><b>${miss}</b><span>${miss===1?"item":"items"} we owe you, carried into ${SEASON}</span></div>`:""):`<div class="k"><b>${L.filter(d=>d.status!=="Done").length}</b><span>scheduled for ${SEASON}</span></div>`);
+ const cats=[...new Set(L.map(d=>d.category))];
+ $("#dlist").innerHTML=(miss&&dSeason===LAST?`<div class="notice"><p><strong>We didn't deliver everything we promised in ${LAST}.</strong> Items marked "make-good owed" will be made up to you in ${SEASON}, at no cost. ${CONTACT.name} will confirm the details with you.</p></div>`:"")+
+ cats.map(c=>`<div class="group"><h3>${esc(c)}</h3>${L.filter(d=>d.category===c).sort((a,b)=>String(a.due_date).localeCompare(b.due_date)).map(d=>{const [t,k]=dstat(d);
+  return `<div class="item"><div class="t"><strong>${esc(d.deliverable)}</strong><small>${d.status==="Done"?"Delivered by":"Due"} ${fmtY(d.due_date)}${d.reach?` · reached ${num(d.reach).toLocaleString("en-AU")}`:""}${d.notes&&d.status==="Done"?` · ${esc(d.notes)}`:""}</small></div><div class="r"><span class="chip ${k}">${t}</span>${d.proof_url?`<button class="btn sm g" type="button" data-proof="${esc(d.id)}">See proof</button>`:""}${d.category==="Reporting"&&String(d.season)===LAST?`<a class="btn sm g" href="#report">Open report</a>`:""}</div></div>`}).join("")}</div>`).join("")}
+
+function renderArt(){const A=mine("Assets");
+ if(!renewed(P)){$("#alist").innerHTML=`<div class="notice"><p>Once your ${SEASON} partnership is confirmed, this is where we'll ask for your logo, signage artwork and content, with sizes and deadlines. Nothing to send just yet.</p></div>`;return}
+ const st={Needed:["Needed","bad"],"Needs changes":["Needs a fix","warn"],Received:["Received, checking","navy"],Approved:["Approved","ok"]};
+ A.sort((a,b)=>(st[a.status]?Object.keys(st).indexOf(a.status):9)-(Object.keys(st).indexOf(b.status))||String(a.due_date).localeCompare(b.due_date));
+ $("#alist").innerHTML=A.map(a=>{const [t,k]=st[a.status]||[a.status,""],n=days(a.due_date),open=a.status==="Needed"||a.status==="Needs changes";
+  return `<div class="item"><div class="t"><strong>${esc(a.asset)}</strong><small>${esc(a.spec)}</small><small>${open?`Due ${fmtY(a.due_date)} (${when(n)})`:a.file_name?`${esc(a.file_name)}, sent ${fmt(a.uploaded_date)}`:""}</small></div>
+  <div class="r"><span class="chip ${k}">${t}</span>${open?`<label class="btn sm upl">${a.status==="Needs changes"?"Upload new version":"Upload"}<input type="file" data-up="${esc(a.id)}" aria-label="Upload ${esc(a.asset)}"></label>`:""}</div>${a.club_note&&a.status==="Needs changes"?`<div class="cnote"><strong>From the club:</strong> ${esc(a.club_note)}</div>`:""}</div>`}).join("")+`<p class="note">Files go into your partner folder at the club. Large files are fine.</p>`}
+
+function renderEvents(){const R=myRsvps();const allE=D.Events.filter(e=>days(e.date)>=0).sort((a,b)=>pd(a.date)-pd(b.date));
+ $("#elist").innerHTML=allE.map(e=>{const r=R.find(x=>x.event_id===e.id),d=pd(e.date),closed=days(e.rsvp_by)<0;
+  let body;
+  if(!r)body=`<p class="note">Not part of your package. Want to come along? <a href="#requests" data-req="Extra tickets" data-txt="Could we get tickets to ${esc(e.event)} (${fmt(e.date)})?">Ask about tickets</a></p>`;
+  else if(r.status==="Attending"&&!r._edit)body=`<p><span class="chip ok">You're coming</span> ${plural(num(r.guests),"guest")}${r.names?`: ${esc(r.names)}`:""}${r.dietary?`. Dietary: ${esc(r.dietary)}`:""}</p>${closed?"":`<button class="btn sm g" type="button" data-edit="${esc(r.id)}">Change RSVP</button>`}`;
+  else if(r.status==="Declined"&&!r._edit)body=`<p><span class="chip">You can't make it</span></p>${closed?"":`<button class="btn sm g" type="button" data-edit="${esc(r.id)}">Change RSVP</button>`}`;
+  else if(closed)body=`<p class="note">RSVPs have closed. Call ${CONTACT.name.split(" ")[0]} if you'd still like to come.</p>`;
+  else body=`<form class="rsvp" data-rsvp="${esc(r.id)}"><p style="margin:0 0 10px">You have <strong>${plural(num(r.allocation),"place")}</strong>. Please reply by ${fmtL(e.rsvp_by)}.</p>
+   <div class="two"><label>Coming?<select name="go"><option value="yes">Yes</option><option value="no">No, can't make it</option></select></label><label>How many?<select name="n">${Array.from({length:num(r.allocation)},(_,i)=>`<option${i+1===num(r.allocation)?" selected":""}>${i+1}</option>`).join("")}</select></label></div>
+   <label>Names (optional)<input name="names" value="${esc(r.names)}" placeholder="Who's coming"></label><label>Dietary needs (optional)<input name="diet" value="${esc(r.dietary)}"></label>
+   <button class="btn sm" type="submit">Send RSVP</button></form>`;
+  return `<div class="card"><div class="ev"><div class="date" aria-hidden="true"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-AU",{month:"short"})}</span><i>${d.getFullYear()}</i></div><div style="flex:1"><h3>${esc(e.event)}</h3><p class="meta">${fmtL(e.date)} · ${esc(e.time)}<br>${esc(e.venue)}</p><p>${esc(e.description)}</p>${body}</div></div></div>`}).join("")||`<p class="empty">No upcoming events yet.</p>`}
+
+function renderInv(){const I=mine("Invoices").sort((a,b)=>String(b.issued).localeCompare(a.issued));
+ const paid=I.filter(i=>i.status==="Paid").reduce((a,i)=>a+invTotal(i),0),ow=owing().reduce((a,i)=>a+invTotal(i),0),od=I.filter(i=>i.status==="Overdue");
+ $("#ik").innerHTML=`<div class="k${od.length?" red":""}"><b>${money(ow)}</b><span>owing now${od.length?`, ${money(od.reduce((a,i)=>a+invTotal(i),0))} overdue`:""}</span></div>`+(paid?`<div class="k"><b>${money(paid)}</b><span>paid recently</span></div>`:"")+
+  (I.some(i=>i.status==="Scheduled")?`<div class="k"><b>${money(I.filter(i=>i.status==="Scheduled").reduce((a,i)=>a+invTotal(i),0))}</b><span>scheduled later in ${SEASON}</span></div>`:"");
+ const st={Paid:"ok",Sent:"navy",Overdue:"bad",Scheduled:""};
+ if(!I.length){$("#ilist").innerHTML=`<p class="empty">No invoices to show right now.</p>`;return}
+ $("#ilist").innerHTML=`<table class="stack"><thead><tr><th>Invoice</th><th>For</th><th>Issued</th><th>Due</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>${I.map(i=>`<tr><td data-l="Invoice">${esc(i.invoice_no)}</td><td data-l="For">${esc(i.season)} season, payment ${esc(i.instalment)}</td><td data-l="Issued">${i.status==="Scheduled"?"–":fmtY(i.issued)}</td><td data-l="Due">${fmtY(i.due)}</td><td data-l="Amount" class="n">${money(invTotal(i))}</td><td data-l="Status"><span class="chip ${st[i.status]||""}">${i.status==="Paid"?"Paid "+fmt(i.paid_date):i.status==="Scheduled"?"Will be sent "+fmt(i.issued):i.status}</span></td></tr>`).join("")}</tbody></table>
+ <p class="note">Pay by bank transfer using the invoice number as the reference. Need a copy of an invoice, or a different payment plan? <a href="#requests" data-req="Invoice or payment">Ask the club</a>.</p>`}
+
+function renderReq(){const Q=mine("Requests").sort((a,b)=>String(b.date).localeCompare(a.date));const st={New:["Sent","navy"],"In progress":["In progress","warn"],Done:["Done","ok"],Declined:["Can't do this one",""]};
+ $("#qlist").innerHTML=Q.map(q=>{const [t,k]=st[q.status]||[q.status,""];return `<div class="card"><p style="margin:0 0 6px"><span class="chip ${k}">${t}</span> <strong>${esc(q.type)}</strong> <span class="note">· sent ${fmt(q.date)}${q.needed_by?` · needed by ${fmt(q.needed_by)}`:""}</span></p><p style="margin:0">${esc(q.summary)}</p>${q.response?`<p class="cnote" style="background:#e8eef9"><strong>Club:</strong> ${esc(q.response)}</p>`:""}</div>`}).join("")||`<p class="empty">You haven't sent any requests yet.</p>`}
+
+function renderReport(){const L=dels(LAST),done=L.filter(d=>d.status==="Done"),miss=L.filter(d=>d.status==="Missed");
+ const reach=L.reduce((a,d)=>a+num(d.reach),0),posts=done.filter(d=>/social/i.test(d.deliverable)).reduce((a,d)=>a+(+(d.deliverable.match(/x(\d+)/)||[0,1])[1]),0),edm=done.filter(d=>/EDM/.test(d.deliverable)).reduce((a,d)=>a+(+(d.deliverable.match(/x(\d+)/)||[0,1])[1]),0);
+ const tix=done.filter(d=>d.category==="Hospitality").reduce((a,d)=>a+(/table/i.test(d.deliverable)?10:+(d.deliverable.match(/x(\d+)/)||[0,0])[1]),0),sign=done.some(d=>d.category==="Signage");
+ const r=renewal(P),first=String(P.contact_name).split(" ")[0];
+ const mine_=[[done.length+" of "+L.length,"promised items delivered"],...(reach?[[reach.toLocaleString("en-AU"),"people reached by your posts and EDMs"]]:[]),...(posts?[[posts,"social posts about your business"]]:[]),...(edm?[[edm,"emails to our supporter list"]]:[]),...(sign?[["9","home games with your signage"]]:[]),...(tix?[[tix,"memberships and event tickets"]]:[])];
+ $("#report").innerHTML=`<article class="doc"><div class="dh"><img src="${$(".top img").src}" alt=""><div><h3>${LAST} Season Partner Report</h3><p>${esc(P.partner)} · ${esc(P.tier)} Partner · Prepared by ${CONTACT.name}, Coburg FC</p></div></div><div class="db">
+ <p>Dear ${esc(first)},</p><p>Thank you for standing with the Lions in ${LAST}. Clubs like ours run on local businesses that back us, and your support helped put a team on the park, grow our membership and keep Coburg City Oval a place the whole community uses. Here's what your partnership delivered this season.</p>
+ <h4>Your partnership in numbers</h4><div class="stats">${mine_.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+ <h4>The club's ${LAST} season</h4><div class="stats">${STATS.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+ <h4>What we delivered</h4><table><thead><tr><th>Item</th><th>Type</th><th>When</th></tr></thead><tbody>${done.filter(d=>d.category!=="Reporting").map(d=>`<tr><td>${esc(d.deliverable)}</td><td>${esc(d.category)}</td><td>${fmtY(d.due_date)}</td></tr>`).join("")}</tbody></table>
+ ${miss.length?`<h4>What we owe you</h4><p>We didn't get to everything. These will be made up to you in ${SEASON} at no cost:</p><ul>${miss.map(d=>`<li>${esc(d.deliverable)}</li>`).join("")}</ul>`:""}
+ <h4>Looking ahead to ${SEASON}</h4><p>${renewed(P)?`You're confirmed for ${SEASON}, thank you. We'll be in touch about artwork and your first events of the year.`:`We'd love to have ${esc(P.partner)} with us again in ${SEASON}. ${CONTACT.name} will be in touch, or reach out any time on ${CONTACT.email}.`}</p>
+ <p>Go Lions,<br><strong>${CONTACT.name}</strong><br>Coburg Football Club</p>
+ <p class="fine">Sample report. Partner figures are made up for this demo. Club-wide figures to be checked before real use.</p></div></article>`}
+
+function proof(id){const d=D.Deliverables.find(x=>x.id===id);if(!d)return;const nm=esc(P.partner);let svg;
+ if(d.category==="Signage")svg=`<svg viewBox="0 0 520 300" role="img" aria-label="Sample photo of ground signage"><rect width="520" height="300" fill="#7fb3de"/><rect y="170" width="520" height="130" fill="#3f8f3a"/><rect x="0" y="150" width="520" height="22" fill="#e9ecf1"/><rect x="40" y="100" width="300" height="62" fill="#00143A"/><rect x="40" y="156" width="300" height="6" fill="#CF2E2E"/><text x="190" y="140" fill="#fff" font-family="Roboto Condensed,Arial" font-weight="700" font-size="24" text-anchor="middle">${nm.toUpperCase()}</text><rect x="350" y="100" width="150" height="62" fill="#CF2E2E"/><text x="425" y="139" fill="#fff" font-family="Roboto Condensed,Arial" font-weight="700" font-size="20" text-anchor="middle">GO LIONS</text><text x="14" y="288" fill="#fff" font-family="Roboto,Arial" font-size="13">SAMPLE PHOTO · Coburg City Oval</text></svg>`;
+ else if(/EDM/.test(d.deliverable))svg=`<svg viewBox="0 0 520 330" role="img" aria-label="Sample screenshot of a partner email"><rect width="520" height="330" fill="#eef1f6"/><rect x="60" y="16" width="400" height="300" fill="#fff"/><rect x="60" y="16" width="400" height="56" fill="#00143A"/><rect x="60" y="72" width="400" height="5" fill="#CF2E2E"/><text x="260" y="52" fill="#fff" font-family="Roboto Condensed,Arial" font-weight="700" font-size="20" text-anchor="middle">A WORD FROM OUR PARTNER</text><rect x="80" y="94" width="360" height="110" fill="#01245E"/><text x="260" y="156" fill="#fff" font-family="Roboto Condensed,Arial" font-weight="700" font-size="24" text-anchor="middle">${nm.toUpperCase()}</text><rect x="80" y="218" width="300" height="10" fill="#d7dce5"/><rect x="80" y="236" width="340" height="10" fill="#d7dce5"/><rect x="80" y="254" width="260" height="10" fill="#d7dce5"/><rect x="80" y="276" width="120" height="28" rx="3" fill="#CF2E2E"/><text x="140" y="295" fill="#fff" font-family="Roboto,Arial" font-size="13" text-anchor="middle">Find out more</text></svg>`;
+ else svg=`<svg viewBox="0 0 400 470" role="img" aria-label="Sample screenshot of a club social post"><rect width="400" height="470" fill="#fff" stroke="#e6e6e6"/><circle cx="30" cy="28" r="15" fill="#CF2E2E"/><text x="54" y="33" font-family="Roboto,Arial" font-weight="700" font-size="14">coburgfc</text><rect y="56" width="400" height="300" fill="#00143A"/><rect y="350" width="400" height="6" fill="#CF2E2E"/><text x="200" y="170" fill="#c9d3e6" font-family="Roboto Condensed,Arial" font-weight="700" font-size="18" text-anchor="middle">PARTNER SPOTLIGHT</text><text x="200" y="212" fill="#fff" font-family="Roboto Condensed,Arial" font-weight="700" font-size="26" text-anchor="middle">${nm.toUpperCase()}</text><text x="200" y="250" fill="#c9d3e6" font-family="Roboto,Arial" font-size="14" text-anchor="middle">Proud partner of the Lions</text><text x="16" y="385" font-family="Roboto,Arial" font-size="13">♥ ${Math.round(num(d.reach)/28)||84} likes · reached ${num(d.reach).toLocaleString("en-AU")||"–"}</text><text x="16" y="410" font-family="Roboto,Arial" font-size="13" fill="#5d6470">Thanks to ${nm} for backing the Lions…</text><text x="16" y="452" font-family="Roboto,Arial" font-size="11" fill="#979797">SAMPLE SCREENSHOT</text></svg>`;
+ modal(d.deliverable,`${svg}<p class="note" style="margin:10px 0 0">Delivered by ${fmtY(d.due_date)}${d.reach?` · reached ${num(d.reach).toLocaleString("en-AU")} people`:""}. In the full version this links to the real photo, post or email.</p>`)}
+let opener=null;
+function modal(t,html){opener=document.activeElement;$("#mt").textContent=t;$("#mbody").innerHTML=html;$("#modal").classList.add("on");$("#mclose").focus()}
+function closeModal(){$("#modal").classList.remove("on");opener&&opener.focus&&opener.focus()}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4200)}
+
+function view(){const v=(location.hash||"#home").slice(1);return VIEWS.some(([k])=>k===v)?v:"home"}
+function render(){$("#sub").textContent=P.partner+" · Coburg Football Club";renderNav();renderHome();renderDel();renderArt();renderEvents();renderInv();renderReq();renderReport();route()}
+function route(){const v=view();for(const [k] of VIEWS)$("#v-"+k).hidden=k!==v;for(const a of document.querySelectorAll("#nav a"))a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v),a.getAttribute("href")==="#"+v&&a.setAttribute("aria-current","page")}
+function setPartner(id,keep){P=partners.find(p=>p.id===id)||partners.find(p=>p.id==="P03")||partners[0];$("#who").value=P.id;dSeason=LAST;
+ const u=new URL(location);u.searchParams.set("p",P.id);history.replaceState(null,"",u);render();if(!keep)scrollTo(0,0)}
+
+$("#who").innerHTML=partners.map(p=>`<option value="${esc(p.id)}">${esc(p.partner)} (${esc(p.tier)})</option>`).join("");
+$("#who").addEventListener("change",e=>setPartner(e.target.value));
+addEventListener("hashchange",()=>{renderNav();route();scrollTo(0,0)});
+$("#print").addEventListener("click",()=>print());
+$("#mclose").addEventListener("click",closeModal);
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").classList.contains("on"))closeModal()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-season],[data-proof],[data-edit],[data-req]");if(!t)return;
+ if(t.dataset.season){dSeason=t.dataset.season;renderDel()}
+ if(t.dataset.proof)proof(t.dataset.proof);
+ if(t.dataset.edit){const r=D.RSVPs.find(x=>x.id===t.dataset.edit);r._edit=true;renderEvents()}
+ if(t.dataset.req){$("#qt").value=t.dataset.req;$("#qs").value=t.dataset.txt||"";setTimeout(()=>$("#qs").focus(),50)}});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.up;if(!id||!e.target.files.length)return;const a=D.Assets.find(x=>x.id===id),f=e.target.files[0];
+ Object.assign(a,{status:"Received",file_name:f.name,uploaded_date:iso(today),club_note:""});renderArt();renderNav();renderHome();toast(`Got it: ${f.name}. We'll check it and let you know. (Demo: not saved.)`)});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+ if(f.dataset.rsvp){const r=D.RSVPs.find(x=>x.id===f.dataset.rsvp),go=f.go.value==="yes";Object.assign(r,{status:go?"Attending":"Declined",guests:go?+f.n.value:0,names:f.names.value.trim(),dietary:f.diet.value.trim(),responded:iso(today),_edit:false});
+  renderEvents();renderNav();renderHome();toast(go?"Thanks, see you there. (Demo: not saved.)":"Thanks for letting us know. (Demo: not saved.)")}
+ if(f.id==="qf"){const s=$("#qs").value.trim();if(!s)return;D.Requests.push({id:"Q"+Date.now(),partner_id:P.id,date:iso(today),type:$("#qt").value,summary:s,needed_by:$("#qd").value,status:"New",response:""});
+  f.reset();renderReq();toast(`Sent to ${CONTACT.name}. You'll hear back within two business days. (Demo: not saved.)`)}});
+setPartner(new URLSearchParams(location.search).get("p"),true);
+</script>
+</body></html>
