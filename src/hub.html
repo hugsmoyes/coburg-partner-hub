@@ -214,21 +214,30 @@ a.tk:hover{border-color:var(--navy2)}
  nav .in a{padding:12px 10px}
 }
 
+.ty.Members{background:light-dark(#fde8e8,#3a1820)}.ty.Tickets{background:light-dark(#eef0f4,#202a3f)}
+:root{--sA:light-dark(#CF2E2E,#f06a6a);--sB:light-dark(#3c5a99,#6f8fd8)}
+.mtrack{position:relative;height:22px;border-radius:4px;background:var(--chip);margin:10px 0 8px}.mtrack i{display:block;height:100%;border-radius:4px;background:var(--red)}
+.mtrack .mk{position:absolute;top:-4px;bottom:-4px;width:0;border-left:3px solid var(--ink)}.mtrack .mk.t{border-color:var(--ok)}
+.mchartw{position:relative;padding:10px}.mchart{width:100%;height:auto;display:block;font:12px Roboto,Arial,sans-serif}.mchart text{fill:var(--mut)}.mchart .lb{fill:var(--ink);font-weight:500}
+.mchart .g{stroke:var(--line);stroke-width:1}.mchart .tg{stroke:var(--ok);stroke-width:1.5;stroke-dasharray:2 4}.mchart .sA{fill:none;stroke:var(--sA);stroke-width:2.5;stroke-linejoin:round}.mchart .sB{fill:none;stroke:var(--sB);stroke-width:2;stroke-dasharray:6 4}
+.mchart .dA{fill:var(--sA);stroke:var(--card);stroke-width:2}.mchart .cx{stroke:var(--mut);stroke-width:1}
+.ctip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15);width:170px}
+pre.msg{white-space:pre-wrap;font:14px/1.5 Roboto,Arial,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;margin:0}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="top">
 <img src="__CREST__" alt="Coburg Lions crest" width="44">
-<div><h1>Ops Hub</h1><p>Coburg Football Club · sponsors, events and functions · 2027 season</p></div>
+<div><h1>Ops Hub</h1><p>Coburg Football Club · sponsors, events, functions and members · 2027 season</p></div>
 <div class="src"><span class="dot" id="dot"></span><span id="srcTxt">Loading…</span><a class="hl" href="portal/">Sponsor portal</a><button id="refresh" type="button" data-live hidden>Refresh</button><button id="reset" type="button">Reset demo</button></div>
 </div></header>
-<div class="sample">Sample data: every partner, event, booking, amount and date is made up.<span id="mode"></span></div>
+<div class="sample">Sample data: every partner, member, event, booking, amount and date is made up.<span id="mode"></span></div>
 <nav aria-label="Main"><div class="in" id="nav1"></div></nav>
 <nav class="sub" aria-label="Section"><div class="in" id="nav2"></div></nav>
 <main>
 <section id="v-home">
 <div class="kpis" id="hm-k"></div>
 <h2>This week</h2>
-<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events and room hire. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
+<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events, room hire and members. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
 <div class="chips" id="hm-f" role="group" aria-label="Show"></div>
 <div class="acts" style="margin-top:4px"><button class="btn btn3" type="button" id="hm-copy">Copy list (for an email or meeting)</button></div>
 <div id="hm"></div>
@@ -409,8 +418,85 @@ a.tk:hover{border-color:var(--navy2)}
 </section>
 
 
+<section id="v-members" hidden>
+<div class="kpis" id="mk"></div>
+<div class="bar" id="mtarget"></div>
+<div class="grid2" style="margin-top:20px">
+<div><h2>Members signed, week by week</h2>
+<p class="note" style="margin-top:0">Running total from the day memberships went on sale, this season against last. Hover or tap the chart for a week's numbers.</p>
+<div class="box mchartw" id="mchart"></div></div>
+<div><h2>Weekly numbers</h2><div class="scroll"><table class="stack" id="mweeks"></table></div>
+<div class="acts"><button class="btn btn3" type="button" id="mcopy">Copy weekly update (for the GM)</button></div></div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div><h2>By membership type</h2><div class="scroll"><table class="stack" id="mtypes"></table></div></div>
+<div><h2>Where members live</h2><div class="scroll"><table class="stack" id="msubs"></table></div></div>
+</div>
+</section>
+
+<section id="v-mrenew" hidden>
+<div class="kpis" id="mrk"></div>
+<h2>Renewal campaign</h2>
+<p class="note" style="margin-top:0">Each reminder goes to whoever hasn't renewed on the day it's sent, so the list is always current. Get the list, send it from Intix or the club's email tool, then mark it sent. Edit the steps and wording in the spreadsheet's MemberCampaign tab.</p>
+<div class="list" id="mcamp"></div>
+<h2 style="margin-top:24px">Not renewed yet</h2>
+<p class="note" style="margin-top:0">Last season's members who haven't renewed, longest-serving first. Open a member to log a call or record a payment taken at the ground.</p>
+<div class="tools"><input id="mrq" type="search" placeholder="Search name, email or suburb" aria-label="Search"><select id="mrt" aria-label="Type"><option value="">Every type</option></select><select id="mrf" aria-label="Show"><option value="">Everyone not renewed</option><option value="loyal">Members 10+ seasons</option><option value="none">No personal contact yet</option><option value="will">Said they'll renew</option><option value="no">Said not renewing</option></select></div>
+<div class="scroll"><table class="stack" id="mrtable"></table></div><div id="mrmore"></div>
+</section>
+
+<section id="v-mlapsed" hidden>
+<div class="kpis" id="mlk"></div>
+<h2>Win back lapsed members</h2>
+<p class="note" style="margin-top:0">Members from two seasons ago who didn't renew last season. They know the club and have bought before, so they're the cheapest new members to find. Only members who opted in to marketing go on the email list.</p>
+<div class="tools"><input id="mlq" type="search" placeholder="Search name or suburb" aria-label="Search"><select id="mlf" aria-label="Show"><option value="">Not back yet</option><option value="back">Won back this season</option><option value="all">All lapsed</option></select></div>
+<div class="acts" style="margin-top:0"><button class="btn btn3" type="button" id="mlstep">Open the win-back email</button></div>
+<div class="scroll"><table class="stack" id="mltable"></table></div><div id="mlmore"></div>
+</section>
+
+<section id="v-mlist" hidden>
+<h2>All members</h2>
+<div class="tools"><input id="maq" type="search" placeholder="Search name, email, mobile or suburb" aria-label="Search"><select id="mas" aria-label="Status"><option value="cur">Members this season</option><option value="due">Due to renew</option><option value="lapsed">Lapsed</option><option value="">Everyone</option></select><select id="mat" aria-label="Type"><option value="">Every type</option></select><button class="btn btn3" type="button" id="maexp">Download this list (CSV)</button></div>
+<details class="box" style="margin:0 0 14px" id="madd-d"><summary>Add a member by hand</summary>
+<p class="note">For memberships sold outside Intix, such as cash at the ground. Members who bought in Intix come in with the next import, so don't add them twice.</p>
+<form id="madd" class="form3" autocomplete="off">
+<label>First name<input id="ma-f" required></label><label>Last name<input id="ma-l" required></label><label>Email<input id="ma-e" type="email"></label>
+<label>Mobile<input id="ma-m" inputmode="tel"></label><label>Suburb<input id="ma-s"></label><label>Postcode<input id="ma-p" inputmode="numeric" maxlength="4"></label>
+<label>Membership type<select id="ma-t"></select></label><label>Paid<select id="ma-c"><option value="At the ground">Yes, at the ground</option><option value="Phone">Yes, by phone</option><option value="">Not yet</option></select></label>
+<label>Happy to get club emails?<select id="ma-o"><option>Yes</option><option>No</option></select></label>
+<div style="align-self:end;margin-bottom:8px"><button class="btn" type="submit">Add member</button></div>
+<p class="note" id="ma-msg" style="grid-column:1/-1;margin:0"></p>
+</form></details>
+<p class="note" id="macount"></p>
+<div class="scroll"><table class="stack" id="matable"></table></div><div id="mamore"></div>
+</section>
+
+<section id="v-tickets" hidden>
+<div class="chips" id="tkse" role="group" aria-label="Season"></div>
+<div class="kpis" id="tkk"></div>
+<h2>Home games</h2>
+<p class="note" style="margin-top:0">Enter each home game's numbers the week after: pre-sold tickets from Intix, gate sales, member card scans and complimentary entries. Attendance is the total of the five unless you enter a head count.</p>
+<div class="scroll"><table class="stack" id="tktable"></table></div>
+</section>
+
+<section id="v-mimport" hidden>
+<h2>Import from Intix</h2>
+<p class="note" style="margin-top:0">Intix stays the place members buy and renew. This brings its sales into the hub so the numbers, reminders and win-back lists stay current. Import as often as you like: memberships already in the hub are skipped.</p>
+<div class="pgrid">
+<div class="box">
+<h4>1. Export from Intix</h4><p class="note" style="margin-top:0">Export this season's memberships (or orders) as a CSV file. The hub matches columns by name: email, first and last name, mobile, suburb, postcode, membership type, payment date and amount. A file in Intix's 14-column member import layout, with no header row, also works.</p>
+<h4>2. Choose the file</h4>
+<label>Season these memberships are for<select id="mi-se"></select></label>
+<label>CSV file<input type="file" id="mi-f" accept=".csv,text/csv"></label>
+<label>Or paste the CSV<textarea id="mi-t" rows="6" style="width:100%;font:13px/1.4 ui-monospace,Menlo,monospace" placeholder="Email Address,First Name,Last Name,…"></textarea></label>
+<div class="acts"><button class="btn btn2" type="button" id="mi-go">Check the file</button><button class="btn btn3" type="button" id="mi-demo">Try a sample Intix file</button></div>
+</div>
+<div><div class="box" id="mi-pre"><h4>3. Check and import</h4><p class="note" style="margin:0">Nothing is saved until you press Import. The check shows who is renewing, who is new and anything the hub couldn't read.</p></div></div>
+</div>
+</section>
+
 <details><summary>About this hub</summary>
-<p>A working demo of an operations hub for Coburg Football Club, built by Hugo Moyes: sponsor renewals, prospects, deliverables, invoices and proposals, alongside club events, partner hospitality and Parkview Room hire. It runs on one shared spreadsheet; the sponsor portal reads the same data. Every partner, person, amount and date here is made up.</p></details>
+<p>A working demo of an operations hub for Coburg Football Club, built by Hugo Moyes: sponsor renewals, prospects, deliverables, invoices and proposals, alongside club events, partner hospitality, Parkview Room hire, membership renewals and match day ticketing. It runs on one shared spreadsheet; the sponsor portal reads the same data. Every partner, person, amount and date here is made up.</p></details>
 </main>
 <div id="drawer" role="dialog" aria-modal="true" aria-labelledby="pname"><div id="panel"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -479,8 +565,9 @@ O.evSync=async label=>{const S=O.ev.S,adds=[],patches=[];
 const NAV=[["Home",[["home","This week"]]],
  ["Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"]]],
  ["Events",[["calendar","Calendar"],["events","Events"],["hospitality","Partner hospitality"],["hire","Parkview hire"],["suppliers","Suppliers"]]],
+ ["Members",[["members","Overview"],["mrenew","Renewals"],["mlapsed","Win-back"],["mlist","All members"],["tickets","Match day tickets"],["mimport","Import from Intix"]]],
  ["Reports",[["reports","Sponsor reports"],["ereports","Events reports"]]]];
-const EVV=["calendar","events","event","hospitality","hire","suppliers","ereports"];
+const EVV=["calendar","events","event","hospitality","hire","suppliers","ereports"],MEMV=["members","mrenew","mlapsed","mlist","tickets","mimport"];
 let cur="home";O.view=()=>cur;
 function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==="week")h="home";
  let v=h.startsWith("event=")?"event":h;if(!document.getElementById("v-"+v)){v=h="home"}cur=v;
@@ -489,9 +576,9 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==
  $("#nav1").innerHTML=NAV.map(x=>`<a href="#${x[1][0][0]}"${x===g?' aria-current="page"':""}>${x[0]}</a>`).join("");
  $("#nav2").innerHTML=g[1].map(x=>`<a href="#${x[0]}"${x[0]===nv?' aria-current="page"':""}>${x[1]}</a>`).join("");
  $("#nav2").parentElement.hidden=g[1].length<2;
- if(v==="home")O.home();else if(EVV.includes(v))O.ev.route(h)}
+ if(v==="home")O.home();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v)}
 O.route=route;
-addEventListener("hashchange",()=>{O.hub.close();O.ev.close();route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{O.hub.close();O.ev.close();O.mem.close();route();scrollTo(0,0)});
 
 /* ---------- Home: one This week list across sponsors and events ---------- */
 let hf="All",HL=[];
@@ -500,13 +587,14 @@ O.home=()=>{if(!O.hub||!O.ev||!O.ev.S.Events||!$("#hm"))return;
  const H=O.hub.tasks().map(t=>({area:"Sponsors",ty:t.k,n:t.n,d:t.d,html:`<button type="button" class="lnk" ${t.open}><strong>${esc(t.title)}</strong></button>`,sub:`${esc(t.sub)} · ${esc(t.owner)}`,plain:`${t.title}: ${t.sub}`,
   act:t.acts.map(a=>`<button type="button" class="sbtn ${a[2]?"pri":""}" ${a[1]}>${a[0]}</button>`).join(""),v:O.hub.value(idOf(t.open))}));
  const E=O.ev.weekItems().map(x=>({area:"Events",ty:x.ty==="Hire"?"Room hire":x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
- HL=[...H,...E].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
+ const MB=O.mem?O.mem.weekItems().map(x=>({area:"Members",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0})):[];
+ HL=[...H,...E,...MB].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
  const late=HL.filter(x=>x.n<=0).length,wk=HL.filter(x=>x.n>0&&x.n<=7).length;
  const od=O.hub.S.Invoices.filter(v=>v._eff==="Overdue"),next=O.ev.S.Events.find(e=>days(e.date)>=0&&e.status!=="Cancelled");
  $("#hm-k").innerHTML=[[String(late),"overdue or due today",late?"red":""],[String(wk),"due in the next 7 days"],[money(od.reduce((a,v)=>a+v._inc,0)),`overdue sponsor invoices (${od.length})`,od.length?"red":""],
   [next?when(days(next.date)):"–",next?"next event: "+next.event:"no events booked"]].map(k=>`<div class="k ${k[2]||""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  const hfOk=(x,f)=>f==="All"||(f==="Approvals"?x.ty==="Approval":x.area===f);
- $("#hm-f").innerHTML=["All","Sponsors","Events","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
+ $("#hm-f").innerHTML=["All","Sponsors","Events","Members","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
  const F=HL.filter(x=>hfOk(x,hf));
  const G=[["Overdue",x=>x.n<0,"late"],["Today",x=>x.n===0,"late"],["Next 7 days",x=>x.n>0&&x.n<=7],["The week after",x=>x.n>7]];
  $("#hm").innerHTML=G.map(([g,f,c])=>{const L=F.filter(f);if(!L.length)return"";
@@ -536,7 +624,7 @@ O.partnerEvents=id=>{const S=O.ev&&O.ev.S;if(!S||!S.RSVPs)return"";
 function setSrc(state,txt){$("#dot").style.background=state===true?"#5fd08e":state==="wait"?"#c9d3e6":"#f0b45a";$("#srcTxt").textContent=txt;
  $("#mode").textContent=O.live?" Live: changes save to the Google Sheet.":" Demo: click anything; changes reset when you reload."}
 O.load=(raw,live)=>{O.live=live;O.raw=raw;for(const k in O.HDR)delete O.HDR[k];for(const t in raw)O.HDR[t]=(raw[t][0]||[]).map(x=>String(x).trim());
- O.hub.load(raw);O.ev.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
+ O.hub.load(raw);O.ev.load();O.mem.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
 const snapRaw=()=>shift(JSON.parse($("#snap").textContent));
 O.fetchLive=async()=>{if(!O.mcp)return;setSrc("wait","Reading the sheet…");const tabs=Object.keys(JSON.parse($("#snap").textContent));
  try{const res=await Promise.all(tabs.map(t=>call("get_values",{range:`${t}!A1:AD5000`}).catch(e=>{if(["Partners","Deliverables","Events"].includes(t))throw e;return{values:[]}})));
@@ -1327,6 +1415,321 @@ OPS.ev={load,route,render,weekItems,emet,E_,openEvent,close:closeD,get S(){retur
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").dataset.hid)closeD()});
 
+}
+</script>
+<script>
+/* ---------- Members & tickets: renewals, win-back, weekly numbers vs target, Intix import, match day ---------- */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v??"").replace(/[$,\s]/g,""));return isNaN(n)?0:n};
+const money=n=>(n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-AU");
+const int=n=>Math.round(n).toLocaleString("en-AU");
+const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{s=String(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return new Date(m[3].length===2?2000+ +m[3]:+m[3],m[2]-1,+m[1]);return null};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""};
+const fmtY=s=>{const d=pd(s);return d?d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}):""};
+const today=new Date();today.setHours(0,0,0,0);const TODAY=iso(today);
+const days=s=>{const d=pd(s);return d?Math.round((d-today)/864e5):null};
+const addD=(s,n)=>{const d=typeof s==="string"?pd(s):new Date(s);d.setDate(d.getDate()+n);return iso(d)};
+const when=n=>n===null?"":n===0?"today":n<0?`${-n} day${n===-1?"":"s"} overdue`:n===1?"tomorrow":`in ${n} days`;
+const toast=t=>OPS.toast(t);
+const copy=(t,m)=>navigator.clipboard?.writeText(t).then(()=>toast(m),()=>toast("Copy was blocked by the browser."));
+const TABS=["Members","Payments","MemberContacts","MemberTypes","MemberCampaign","Matchday"];
+const OUTCOMES=["Will renew","Thinking about it","Left message","No answer","Not renewing","Do not contact","Renewed"];
+let S={},SE="2027",PR="2026",TGT=1000,ACT26=0,ROUND1="";
+function toObjs(rows){if(!rows||!rows.length)return[];const h=rows[0].map(x=>String(x).trim());return rows.slice(1).map(r=>{const o={};h.forEach((k,j)=>o[k]=r[j]??"");return o}).filter(o=>Object.values(o).some(v=>String(v).trim()))}
+const M_=id=>S.byId.get(id);
+const nm=m=>`${m.first_name} ${m.last_name}`.trim();
+
+/* ---------- load + derive ---------- */
+function load(){const raw=OPS.raw;S={};for(const t of TABS)S[t]=toObjs(raw[t]);
+ const set={};for(const r of toObjs(raw.Settings))set[r.key]=r.value;S.set=set;
+ SE=String(set.season||"2027");PR=String(+SE-1);TGT=num(set[`member_target_${SE}`]||set.member_target_2027)||1000;ACT26=num(set[`members_${PR}_actual`]);
+ ROUND1=(toObjs(raw.Fixtures).find(f=>f.home_away==="Home"||f.round)||{}).date||"";
+ derive();if(document.getElementById("v-"+OPS.view()))render(OPS.view())}
+function derive(){S.byId=new Map(S.Members.map(m=>[m.id,m]));S.byEmail=new Map();S.byName=new Map();
+ for(const m of S.Members){m._pays=[];m._con=[];if(m.email)S.byEmail.set(m.email.trim().toLowerCase(),m);S.byName.set(key(m.first_name,m.last_name,m.postcode),m)}
+ for(const p of S.Payments){const m=M_(p.member_id);if(m)m._pays.push(p)}
+ for(const c of S.MemberContacts){const m=M_(c.member_id);if(m)m._con.push(c)}
+ S.launch={};for(const p of S.Payments){const s=String(p.season);if(p.paid_date&&(!S.launch[s]||p.paid_date<S.launch[s]))S.launch[s]=p.paid_date}
+ for(const m of S.Members){m._pays.sort((a,b)=>String(a.season).localeCompare(String(b.season)));m._con.sort((a,b)=>a.date<b.date?1:-1);
+  const se=new Set(m._pays.map(p=>String(p.season)));m._se=se;const last=m._pays[m._pays.length-1];m._type=last?last.membership_type:"";
+  m._cur=se.has(SE);m._prev=se.has(PR);m._st=m._cur?"cur":m._prev?"due":se.has(String(+PR-1))?"lapsed":"old";
+  m._new=m._cur&&!m._prev;m._back=m._new&&[...se].some(s=>+s<+PR);m._first=!([...se].some(s=>+s<+SE))&&m._cur;
+  m._yrs=Math.max(1,+SE-(parseInt(m.member_since)||+SE));m._lc=m._con[0]||null;m._block=["Not renewing","Do not contact"].includes(m.renewal_status);
+  const pt=m._pays.find(p=>String(p.season)===PR);m._ptype=pt?pt.membership_type:m._type}
+ S.camp=S.MemberCampaign.filter(c=>String(c.season)===SE).sort((a,b)=>a.send_on<b.send_on?-1:1)}
+const key=(f,l,p)=>[f,l,p].map(x=>String(x||"").trim().toLowerCase()).join("|");
+
+/* who a campaign step goes to, read from its audience wording */
+function audience(c){const a=String(c.audience||"").toLowerCase(),M=S.Members;
+ if(a.startsWith("every"))return M.filter(m=>["cur","due","lapsed"].includes(m._st)&&!m._block);
+ if(a.includes("lapsed"))return M.filter(m=>m._st==="lapsed"&&!m._block&&(!a.includes("opt")||m.marketing_opt_in!=="No"));
+ if(a.includes("joined")||a.startsWith("new"))return M.filter(m=>m._new);
+ const yrs=(a.match(/(\d+)\+/)||[])[1];return M.filter(m=>m._st==="due"&&!m._block&&(!yrs||m._yrs>=+yrs))}
+const sent=c=>!!String(c.sent_date||"").trim();
+
+/* season counts by date */
+function series(se){const L=S.launch[se];if(!L)return null;const P=S.Payments.filter(p=>String(p.season)===se&&p.paid_date);const l=pd(L);
+ const wk=P.map(p=>Math.floor((pd(p.paid_date)-l)/864e5/7)),now=Math.floor((today-l)/864e5/7);const max=Math.max(0,...wk,se===SE?now:0);const c=new Array(max+1).fill(0);for(const w of wk)if(w>=0)c[w]++;
+ let run=0;return{launch:L,weekly:c,cum:c.map(x=>run+=x),total:P.length}}
+const countBy=(se,date)=>S.Payments.filter(p=>String(p.season)===se&&p.paid_date&&p.paid_date<=date).length;
+function stats(){const cur=S.Members.filter(m=>m._cur),prevAll=S.Members.filter(m=>m._prev);
+ const ren=prevAll.filter(m=>m._cur).length,lyDate=addD(today,-364),ly=countBy(PR,lyDate),lyFinal=ACT26||prevAll.length;
+ const rev=S.Payments.filter(p=>String(p.season)===SE).reduce((a,p)=>a+num(p.amount_inc_gst),0);
+ const proj=ly?Math.round(cur.length*lyFinal/ly):0;
+ const r1=ROUND1?countBy(PR,addD(ROUND1,-364)):0;
+ return{cur:cur.length,prev:prevAll.length,lyFinal,ren,ly,lyDate,rev,proj,newM:cur.filter(m=>m._new).length,back:cur.filter(m=>m._back).length,due:prevAll.filter(m=>!m._cur).length,r1share:lyFinal?r1/lyFinal:0}}
+
+/* ---------- writes (demo: in memory only) ---------- */
+async function save(label,adds,patches,apply){
+ if(!OPS.live){apply();derive();toast(label+OPS.demoNote);return true}
+ try{for(const[t,objs]of adds)if(objs.length)await OPS.sheet.append(t,objs);for(const[t,o,ch]of patches)await OPS.sheet.patch(t,o.id,ch);apply();derive();toast(label+" saved to the sheet.");return true}
+ catch(e){toast(label+": "+OPS.errText(e)+" Refresh to check the Sheet.");return false}}
+const nextId=(rows,pre,w)=>{let m=Math.max(0,...rows.map(o=>parseInt(String(o.id||"").replace(/\D/g,""))||0));return()=>pre+String(++m).padStart(w,"0")};
+const price=(t,se)=>{const r=S.MemberTypes.find(x=>x.type===t);return r?num(r[`price_${se}_inc_gst`]??r.price_2027_inc_gst):0};
+
+/* ---------- render ---------- */
+const kpi=a=>a.map(k=>`<div class="k ${k[2]||""}"><b>${k[0]}</b><span>${esc(k[1])}</span></div>`).join("");
+function render(v){({members:rOver,mrenew:rRenew,mlapsed:rLapsed,mlist:rList,tickets:rTickets,mimport:rImport}[v]||(()=>{}))()}
+
+function rOver(){const s=stats(),gap=s.cur-s.ly;
+ $("#mk").innerHTML=kpi([[int(s.cur),`members for ${SE} (target ${int(TGT)})`],[(gap>0?"+":gap<0?"−":"")+int(Math.abs(gap)),`vs this time last year (${int(s.ly)})`,gap<0?"red":""],
+  [Math.round(s.prev?s.ren/s.prev*100:0)+"%",`of ${PR} members renewed (${int(s.ren)} of ${int(s.prev)})`],[int(s.newM),`new members${s.back?`, ${s.back} of them won back`:""}`],
+  [money(s.rev),`membership income ${SE} (inc GST)`]]);
+ const mx=Math.max(TGT,s.lyFinal,s.cur)*1.06,pc=v=>Math.min(100,v/mx*100);
+ $("#mtarget").innerHTML=`<strong>${int(s.cur)} of ${int(TGT)} members</strong> <span class="note">· ${int(Math.max(0,TGT-s.cur))} to go · Strategic Plan target is 1,000+</span>
+ <div class="mtrack"><i style="width:${pc(s.cur)}%"></i><b class="mk" style="left:${pc(s.ly)}%" title="Same day last year"></b><b class="mk t" style="left:${pc(TGT)}%" title="Target"></b><b class="mk" style="left:${pc(s.lyFinal)}%;border-style:dashed" title="Last season's final"></b></div>
+ <div class="leg"><span><em style="background:var(--red)"></em>Signed for ${SE}</span><span><em style="background:var(--ink);width:3px"></em>Same day last year: ${int(s.ly)}</span><span><em style="background:var(--ok);width:3px"></em>Target: ${int(TGT)}</span><span><em style="border:1px dashed var(--ink);width:3px"></em>${PR} final: ${int(s.lyFinal)}</span></div>
+ ${s.proj?`<p class="note" style="margin:8px 0 0">${s.proj<TGT?`On last year's pattern ${SE} finishes near ${int(s.proj)}, about ${int(TGT-s.proj)} short of the target. Last year ${Math.round(s.r1share*100)}% of members had signed by Round 1, so the next ${ROUND1?Math.max(0,Math.ceil(days(ROUND1)/7)):"few"} weeks decide it.`:`On last year's pattern ${SE} finishes near ${int(s.proj)}, above the target.`} This is a straight-line estimate, not a forecast.</p>`:""}`;
+ chart(s);weeks();types();subs()}
+
+function chart(s){const A=series(SE),B=series(PR);const el=$("#mchart");if(!A&&!B){el.innerHTML=`<p class="note">No payments yet.</p>`;return}
+ const W=640,H=250,l=44,r=88,t=14,b=30,nW=Math.max(30,B?B.cum.length:0,A?A.cum.length:0),yMax=Math.ceil(Math.max(TGT,s.lyFinal,A?A.total:0)*1.1/100)*100;
+ const x=w=>l+w/(nW-1)*(W-l-r),y=v=>t+(1-v/yMax)*(H-t-b);
+ const path=c=>c.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+ const lw=A?A.cum.length-1:0,lblA=A?A.cum[lw]:0,lblB=B?B.cum[B.cum.length-1]:0;
+ let grid="";for(let v=0;v<=yMax;v+=yMax>1500?500:250)grid+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" class="g"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${int(v)}</text>`;
+ let xt="";for(let w=0;w<nW;w+=4)xt+=`<text x="${x(w)}" y="${H-10}" text-anchor="middle">${w?"wk "+w:"on sale"}</text>`;
+ const tg=`<line x1="${l}" x2="${W-r}" y1="${y(TGT)}" y2="${y(TGT)}" class="tg"/><text x="${l+6}" y="${y(TGT)-6}" class="lb">Target ${int(TGT)}</text>`;
+ const ly=B?`<path d="${path(B.cum)}" class="sB"/><text x="${x(B.cum.length-1)+6}" y="${y(lblB)+4}" class="lb">${PR}: ${int(lblB)}</text>`:"";
+ const ty=A?`<path d="${path(A.cum)}" class="sA"/><circle cx="${x(lw)}" cy="${y(lblA)}" r="5" class="dA"/><text x="${x(lw)+9}" y="${y(lblA)-8}" class="lb">${SE}: ${int(lblA)}</text>`:"";
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="mchart" role="img" aria-label="Running total of members by week since memberships went on sale: ${SE} ${A?int(lblA)+" after "+lw+" weeks":"none yet"}; ${PR} finished at ${int(lblB)}. The weekly numbers table has the same data.">${grid}${xt}${tg}${ly}${ty}<line class="cx" x1="0" x2="0" y1="${t}" y2="${H-b}" visibility="hidden"/><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="transparent" class="hit"/></svg>
+ <div class="leg"><span><em style="background:var(--sA)"></em>${SE} season</span><span><em style="background:transparent;border-top:2px dashed var(--sB);height:0;margin-top:5px"></em>${PR} season</span></div><div class="ctip" hidden></div>`;
+ const svg=el.querySelector("svg"),tip=el.querySelector(".ctip"),cx=svg.querySelector(".cx");
+ const show=ev=>{const pt=svg.createSVGPoint();const e=ev.touches?ev.touches[0]:ev;pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const w=Math.max(0,Math.min(nW-1,Math.round((p.x-l)/(W-l-r)*(nW-1))));cx.setAttribute("x1",x(w));cx.setAttribute("x2",x(w));cx.setAttribute("visibility","visible");
+  const d=B?addD(B.launch,w*7):"";tip.hidden=false;tip.innerHTML=`<b>Week ${w}</b>${d?` <span class="note">(${PR}: w/c ${fmt(d)})</span>`:""}<br>${A&&w<A.cum.length?`${SE}: ${int(A.cum[w])} (+${A.weekly[w]})`:`${SE}: –`}<br>${B&&w<B.cum.length?`${PR}: ${int(B.cum[w])} (+${B.weekly[w]})`:""}`;
+  const bx=el.getBoundingClientRect();tip.style.left=Math.min(bx.width-170,Math.max(0,e.clientX-bx.left+12))+"px";tip.style.top=Math.max(0,e.clientY-bx.top-60)+"px"};
+ const hide=()=>{tip.hidden=true;cx.setAttribute("visibility","hidden")};
+ const hit=svg.querySelector(".hit");hit.addEventListener("mousemove",show);hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("mouseleave",hide)}
+
+function weekRows(){const A=series(SE),B=series(PR);if(!A)return[];const out=[];
+ for(let w=A.cum.length-1;w>=Math.max(0,A.cum.length-8);w--)out.push({w,end:addD(A.launch,w*7+6),a:A.weekly[w],ac:A.cum[w],b:B&&B.weekly[w]!=null?B.weekly[w]:null,bc:B&&B.cum[w]!=null?B.cum[w]:null});return out}
+function weeks(){const R=weekRows();$("#mweeks").innerHTML=`<thead><tr><th>Week</th><th>Signed</th><th>Total</th><th>${PR}, same week</th></tr></thead><tbody>${R.map(r=>`<tr><td>Wk ${r.w} · to ${fmt(r.end)}${r.w===R[0].w?" (so far)":""}</td><td>+${r.a}</td><td><b>${int(r.ac)}</b></td><td>${r.bc==null?"–":`${int(r.bc)} (+${r.b})`}</td></tr>`).join("")}</tbody>`}
+function types(){const T=S.MemberTypes.map(x=>x.type);for(const m of S.Members)if(m._type&&!T.includes(m._type))T.push(m._type);
+ const P=S.Payments,rows=T.map(t=>{const p=P.filter(x=>x.membership_type===t&&String(x.season)===PR).length,c=S.Members.filter(m=>m._cur&&m._type===t),ren=c.filter(m=>m._prev&&m._ptype===t).length;
+  return[t,p,c.length,ren,c.filter(m=>m._new).length,P.filter(x=>x.membership_type===t&&String(x.season)===SE).reduce((a,x)=>a+num(x.amount_inc_gst),0)]}).filter(r=>r[1]||r[2]);
+ $("#mtypes").innerHTML=`<thead><tr><th>Type</th><th>${PR}</th><th>${SE} so far</th><th>Renewed same type</th><th>New</th><th>Income ${SE}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${int(r[1])}</td><td><b>${int(r[2])}</b></td><td>${int(r[3])}</td><td>${int(r[4])}</td><td>${money(r[5])}</td></tr>`).join("")}</tbody>`}
+function subs(){const g={};for(const m of S.Members){if(!m._prev&&!m._cur)continue;const k=(m.suburb||"Unknown")+"|"+(m.postcode||"");const o=g[k]??={k,p:0,c:0,r:0};if(m._prev)o.p++;if(m._cur)o.c++;if(m._prev&&m._cur)o.r++}
+ const R=Object.values(g).sort((a,b)=>b.p-a.p).slice(0,10);
+ $("#msubs").innerHTML=`<thead><tr><th>Suburb</th><th>${PR}</th><th>${SE} so far</th><th>Renewed</th></tr></thead><tbody>${R.map(o=>{const[s,pc]=o.k.split("|");return`<tr><td>${esc(s)} <span class="note">${esc(pc)}</span></td><td>${o.p}</td><td><b>${o.c}</b></td><td>${o.p?Math.round(o.r/o.p*100)+"%":"–"}</td></tr>`}).join("")}</tbody>`}
+function weeklyText(){const s=stats(),R=weekRows(),nx=S.camp.find(c=>!sent(c));
+ return `Membership update, week of ${today.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})}\n\n`+
+ `- ${int(s.cur)} members signed for ${SE} (target ${int(TGT)}); ${int(Math.max(0,TGT-s.cur))} to go.\n- Same day last year: ${int(s.ly)} (${s.cur>=s.ly?"+":"−"}${int(Math.abs(s.cur-s.ly))}).\n`+
+ `- ${int(s.ren)} of ${int(s.prev)} ${PR} members have renewed (${Math.round(s.prev?s.ren/s.prev*100:0)}%); ${int(s.newM)} new members${s.back?`, ${s.back} won back from lapsed`:""}.\n`+
+ (R[0]?`- This week: +${R[0].a}${R[0].b!=null?` (same week last year: +${R[0].b})`:""}.\n`:"")+`- Membership income ${SE}: ${money(s.rev)} inc GST.\n`+
+ (s.proj?`- On last year's pattern we'd finish near ${int(s.proj)} (straight-line estimate).\n`:"")+(nx?`\nNext: ${nx.step}, ${fmt(nx.send_on)}, to ${audience(nx).length} members.`:"")}
+
+/* renewals */
+let mrN=60,mlN=60,maN=100;
+function rRenew(){const s=stats(),no=S.Members.filter(m=>m._st==="due"&&m._block).length,nx=S.camp.find(c=>!sent(c));
+ $("#mrk").innerHTML=kpi([[int(s.ren),`of ${int(s.prev)} ${PR} members renewed (${Math.round(s.prev?s.ren/s.prev*100:0)}%)`],[int(s.due-no),"still to renew"],[int(no),"said not renewing or don't contact"],
+  [nx?fmt(nx.send_on):"–",nx?`next: ${nx.step}`:"campaign finished",nx&&days(nx.send_on)<0?"red":""]]);
+ $("#mcamp").innerHTML=S.camp.map(c=>{const n=days(c.send_on),a=audience(c).length,done=sent(c);
+  return `<div class="task ${done?"done":""}"><span class="ty Members">${esc(c.channel||"Email")}</span><div class="tx"><button type="button" class="lnk" data-mstep="${esc(c.id)}"><strong>${esc(c.step)}</strong></button><div class="note" style="margin:0">${esc(c.audience)} · ${done?`sent ${fmt(c.sent_date)} to ${int(num(c.sent_count))}`:`${int(a)} member${a===1?"":"s"} right now`}</div></div><span class="when ${!done&&n<0?"over":""}">${done?"Sent":!done&&n<0?when(n):fmt(c.send_on)}</span><span class="ac">${done?"":`<button type="button" class="sbtn ${n<=0?"pri":""}" data-mstep="${esc(c.id)}">Get list</button>`}</span></div>`}).join("")||`<p class="note" style="padding:10px">No campaign steps for ${SE} in the MemberCampaign tab.</p>`;
+ const ts=$("#mrt");if(ts.options.length===1)ts.insertAdjacentHTML("beforeend",S.MemberTypes.map(t=>`<option>${esc(t.type)}</option>`).join(""));
+ const q=$("#mrq").value.trim().toLowerCase(),t=ts.value,f=$("#mrf").value;
+ const L=S.Members.filter(m=>m._st==="due"&&(f==="no"?m._block:!m._block)&&(!t||m._ptype===t)&&(!q||[nm(m),m.email,m.suburb].join(" ").toLowerCase().includes(q))
+  &&(f!=="loyal"||m._yrs>=10)&&(f!=="none"||!m._lc)&&(f!=="will"||m._lc?.outcome==="Will renew")).sort((a,b)=>b._yrs-a._yrs||nm(a).localeCompare(nm(b)));
+ $("#mrtable").innerHTML=mtable(L.slice(0,mrN),"renew");$("#mrmore").innerHTML=more(L.length,mrN,"mr")}
+function mtable(L,mode){if(!L.length)return`<tbody><tr><td class="note">Nobody here.</td></tr></tbody>`;
+ const head=mode==="list"?["Member","Type","Status","Member since","Suburb","Email"]:mode==="lapsed"?["Member","Last type","Member since","Suburb","Emails OK","Last contact"]:["Member","Type last season","Member since","Suburb","Last contact"];
+ const ST={cur:"Member "+SE,due:"Due to renew",lapsed:"Lapsed",old:"Former"};
+ return `<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${L.map(m=>{const lc=m._lc?`${esc(m._lc.outcome||m._lc.channel)} · ${fmt(m._lc.date)}`:`<span class="note">–</span>`,
+  name=`<button type="button" class="lnk" data-mem="${esc(m.id)}"><strong>${esc(nm(m))}</strong></button>${m._block?` <span class="tag h-bad">${esc(m.renewal_status)}</span>`:""}${m._back?` <span class="tag h-good">Won back</span>`:m._first?` <span class="tag">New</span>`:""}`;
+  if(mode==="list")return`<tr><td>${name}</td><td>${esc(m._type)}</td><td>${ST[m._st]}</td><td>${esc(m.member_since)}</td><td>${esc(m.suburb)}</td><td>${esc(m.email)}</td></tr>`;
+  if(mode==="lapsed")return`<tr><td>${name}</td><td>${esc(m._type)}</td><td>${esc(m.member_since)}</td><td>${esc(m.suburb)}</td><td>${m.marketing_opt_in==="No"?`<span class="h-bad">No</span>`:"Yes"}</td><td>${lc}</td></tr>`;
+  return`<tr><td>${name}</td><td>${esc(m._ptype)}</td><td>${esc(m.member_since)}${m._yrs>=10?` <span class="tag" title="Member 10+ seasons">${m._yrs} seasons</span>`:""}</td><td>${esc(m.suburb)}</td><td>${lc}</td></tr>`}).join("")}</tbody>`}
+const more=(n,shown,k)=>n>shown?`<div class="acts"><button class="btn btn3" type="button" data-mmore="${k}">Show ${int(Math.min(n-shown,shown))} more (${int(n-shown)} not shown)</button></div>`:`<p class="note">${int(n)} member${n===1?"":"s"}.</p>`;
+
+function rLapsed(){const L0=S.Members.filter(m=>m._st==="lapsed"||m._back),back=L0.filter(m=>m._back).length,lap=L0.filter(m=>m._st==="lapsed");
+ $("#mlk").innerHTML=kpi([[int(L0.length),`members in ${+PR-1} who didn't renew for ${PR}`],[int(back),`won back for ${SE}`],[int(lap.filter(m=>m.marketing_opt_in!=="No"&&!m._block).length),"can be emailed (opted in)"],[int(lap.filter(m=>!m._lc).length),"not contacted personally"]]);
+ const q=$("#mlq").value.trim().toLowerCase(),f=$("#mlf").value;
+ const L=(f==="back"?L0.filter(m=>m._back):f==="all"?L0:lap).filter(m=>!q||[nm(m),m.suburb,m.email].join(" ").toLowerCase().includes(q)).sort((a,b)=>b._yrs-a._yrs||nm(a).localeCompare(nm(b)));
+ $("#mltable").innerHTML=mtable(L.slice(0,mlN),"lapsed");$("#mlmore").innerHTML=more(L.length,mlN,"ml")}
+
+function listRows(){const q=$("#maq").value.trim().toLowerCase(),s=$("#mas").value,t=$("#mat").value;
+ return S.Members.filter(m=>(!s||m._st===s||(s==="lapsed"&&m._st==="old"))&&(!t||m._type===t)&&(!q||[nm(m),m.email,m.mobile,m.suburb,m.postcode].join(" ").toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b)))}
+function rList(){for(const id of["#mat","#ma-t"]){const el=$(id);if(el.options.length<=(id==="#mat"?1:0))el.insertAdjacentHTML("beforeend",S.MemberTypes.map(t=>`<option>${esc(t.type)}</option>`).join(""))}
+ const L=listRows();$("#macount").textContent=`${int(L.length)} member${L.length===1?"":"s"}`;$("#matable").innerHTML=mtable(L.slice(0,maN),"list");$("#mamore").innerHTML=L.length>maN?more(L.length,maN,"ma"):""}
+
+/* member drawer */
+function openM(id){const m=M_(id);if(!m)return;OPS.hub.close();OPS.ev.close();
+ const ST={cur:`Member for ${SE}`,due:`Hasn't renewed for ${SE}`,lapsed:`Lapsed: last paid ${m._pays.at(-1)?.season||""}`,old:`Former member: last paid ${m._pays.at(-1)?.season||""}`};
+ $("#panel").innerHTML=`<div class="ph"><div><h3 id="pname">${esc(nm(m))}</h3><p style="margin:4px 0 0;color:#c9d3e6">${esc(ST[m._st])} · member since ${esc(m.member_since||"?")} · ${esc(m.suburb)}</p></div><button type="button" id="dclose" aria-label="Close">×</button></div><div class="pb">
+ ${m._block?`<div class="avail bad"><b>${esc(m.renewal_status)}</b>${m.status_note?": "+esc(m.status_note):""}. Left off reminder lists. <button type="button" class="sbtn" data-munblock="${esc(m.id)}">Put back on lists</button></div>`:""}
+ <div class="box"><h4>Details</h4><dl><dt>Email</dt><dd>${m.email?`<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`:"–"}</dd><dt>Mobile</dt><dd>${m.mobile?`<a href="tel:${esc(String(m.mobile).replace(/\s/g,""))}">${esc(m.mobile)}</a>`:"–"}</dd><dt>Address</dt><dd>${esc(m.suburb)} ${esc(m.postcode)}</dd><dt>Club emails</dt><dd>${m.marketing_opt_in==="No"?"Opted out of marketing":"Yes"}</dd><dt>Seasons</dt><dd>${m._yrs}${m.member_since?` (since ${esc(m.member_since)})`:""}</dd><dt>Added</dt><dd>${fmtY(m.added)} · ${esc(m.source)}</dd></dl></div>
+ <div class="box"><h4>Membership history</h4>${m._pays.length?`<table><thead><tr><th>Season</th><th>Type</th><th>Paid</th><th>How</th></tr></thead><tbody>${[...m._pays].reverse().map(p=>`<tr><td>${esc(p.season)}</td><td>${esc(p.membership_type)}</td><td>${money(num(p.amount_inc_gst))} · ${fmt(p.paid_date)}</td><td>${esc(p.channel)}</td></tr>`).join("")}</tbody></table>`:`<p class="note">No payments recorded.</p>`}
+ ${m._cur?"":`<details style="margin-top:10px"><summary>Record a ${SE} payment taken outside Intix</summary><form id="mpay" class="two" style="margin-top:8px" data-m="${esc(m.id)}"><label>Type<select id="mp-t">${S.MemberTypes.map(t=>`<option ${t.type===m._type?"selected":""}>${esc(t.type)}</option>`).join("")}</select></label><label>Amount inc GST ($)<input id="mp-a" type="number" min="0" step="1" value="${price(m._type,SE)}" inputmode="numeric"></label><label>How<select id="mp-c"><option>At the ground</option><option>Phone</option><option>Bank transfer</option><option>Complimentary</option></select></label><label>Date<input id="mp-d" type="date" value="${TODAY}"></label><div style="grid-column:1/-1"><button class="btn" type="submit">Record payment</button><p class="note">If they paid in Intix, don't record it here: the next import brings it in.</p></div></form></details>`}</div>
+ <div class="box"><h4>Log a call or email</h4><form id="mcon" data-m="${esc(m.id)}"><div class="two"><label>How<select id="mc-c"><option>Call</option><option>Email</option><option>SMS</option><option>In person</option></select></label><label>Outcome<select id="mc-o">${OUTCOMES.map(o=>`<option>${o}</option>`).join("")}</select></label></div><label>Note<input id="mc-n" placeholder="e.g. Wants to switch to a family membership"></label><div class="acts"><button class="btn" type="submit">Save</button>${m.email?`<button type="button" class="btn btn3" data-mmail="${esc(m.id)}">Copy a renewal email</button>`:""}</div></form>
+ ${m._con.length?`<ul style="margin:8px 0 0;padding-left:18px">${m._con.map(c=>`<li>${fmt(c.date)} · ${esc(c.channel)}: ${esc(c.outcome)}${c.summary?` <span class="note">(${esc(c.summary)})</span>`:""}</li>`).join("")}</ul>`:`<p class="note">No personal contact logged yet.</p>`}</div></div>`;
+ $("#drawer").classList.add("on");$("#drawer").dataset.mid=id;$("#dclose").focus()}
+function closeM(){if(!$("#drawer").dataset.mid)return;$("#drawer").classList.remove("on");delete $("#drawer").dataset.mid}
+
+/* campaign step drawer: the list and the message */
+function fill(txt,m){return String(txt||"").replace(/\{first_name\}/g,m?m.first_name:"{first_name}").replace(/\{type\}/g,m?(m._ptype||m._type||"").toLowerCase():"{type}")
+ .replace(/\{renew_link\}/g,S.set.member_renew_link||"{renew_link}").replace(/\{round1\}/g,ROUND1?new Date(pd(ROUND1)).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"}):"{round1}")}
+function openStep(id){const c=S.camp.find(x=>x.id===id)||S.MemberCampaign.find(x=>x.id===id);if(!c)return;OPS.hub.close();OPS.ev.close();const L=audience(c),em=L.filter(m=>m.email),ph=/phone|sms/i.test(c.channel);
+ $("#panel").innerHTML=`<div class="ph"><div><h3 id="pname">${esc(c.step)}</h3><p style="margin:4px 0 0;color:#c9d3e6">${esc(c.channel)} · ${fmtY(c.send_on)} · ${int(L.length)} members</p></div><button type="button" id="dclose" aria-label="Close">×</button></div><div class="pb">
+ ${sent(c)?`<div class="avail ok">Sent ${fmtY(c.sent_date)} to ${int(num(c.sent_count))} members.</div>`:""}
+ <div class="box"><h4>Who it goes to</h4><p style="margin:0">${esc(c.audience)}: <b>${int(L.length)}</b> right now${ph?`, ${int(L.filter(m=>m.mobile).length)} with a mobile`:`, ${int(em.length)} with an email`}. Members marked Not renewing or Do not contact are left off.</p>
+ <div class="acts"><button class="btn btn2" type="button" data-mcsv="${esc(c.id)}">Download list (CSV)</button>${ph?"":`<button class="btn btn3" type="button" data-mbcc="${esc(c.id)}">Copy emails for BCC</button>`}</div>
+ <p class="note">Best sent from Intix or the club's email tool as a mail merge, using the CSV: it fills in each first name and handles unsubscribes. If you BCC from Outlook, send in batches of 50 or fewer.</p></div>
+ <div class="box"><h4>Message</h4>${c.subject?`<p style="margin:0 0 6px"><b>Subject:</b> ${esc(fill(c.subject))}</p>`:""}<pre class="msg">${esc(fill(c.body))}</pre><div class="acts"><button class="btn btn3" type="button" data-mmsg="${esc(c.id)}">Copy message</button></div><p class="note">{first_name} and {type} are filled in per member by the mail merge.</p></div>
+ ${ph&&/phone/i.test(c.channel)?`<div class="box"><h4>Call list</h4><ul style="margin:0;padding-left:18px">${L.slice(0,40).map(m=>`<li><button type="button" class="lnk" data-mem="${esc(m.id)}">${esc(nm(m))}</button> <span class="note">· ${m._yrs} seasons · ${esc(m.mobile)}${m._lc?" · "+esc(m._lc.outcome):""}</span></li>`).join("")}</ul>${L.length>40?`<p class="note">First 40 of ${L.length}; the CSV has everyone.</p>`:""}</div>`:""}
+ ${sent(c)?"":`<div class="acts"><button class="btn" type="button" data-msent="${esc(c.id)}">Mark sent to ${int(L.length)} members</button></div>`}</div>`;
+ $("#drawer").classList.add("on");$("#drawer").dataset.mid="step";$("#dclose").focus()}
+const csvCell=v=>/[",\n]/.test(String(v??""))?`"${String(v).replace(/"/g,'""')}"`:String(v??"");
+function download(name,rows){const b=new Blob(["\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const memRows=L=>[["first_name","last_name","email","mobile","suburb","postcode","last_type","member_since","seasons","status","marketing_opt_in"],...L.map(m=>[m.first_name,m.last_name,m.email,m.mobile,m.suburb,m.postcode,m._type,m.member_since,m._yrs,m._st,m.marketing_opt_in])];
+
+/* ---------- match day tickets ---------- */
+let tkSe="";
+const att=g=>num(g.attendance)||["presale_tickets","gate_tickets","member_scans","comp_3058","other_comps"].reduce((a,k)=>a+num(g[k]),0);
+const has=g=>["presale_tickets","gate_tickets","member_scans","attendance"].some(k=>String(g[k]).trim()!=="");
+function rTickets(){const se=[...new Set(S.Matchday.map(g=>String(g.season)))].sort().reverse();if(!tkSe||!se.includes(tkSe))tkSe=S.Matchday.some(g=>String(g.season)===SE&&has(g))||!se.includes(PR)?SE:PR;
+ $("#tkse").innerHTML=se.map(s=>`<button type="button" data-tks="${s}" aria-pressed="${s===tkSe}">${s}</button>`).join("");
+ const G=S.Matchday.filter(g=>String(g.season)===tkSe).sort((a,b)=>a.date<b.date?-1:1),done=G.filter(has);
+ const P=S.Matchday.filter(g=>String(g.season)===String(+tkSe-1)&&has(g)),avg=L=>L.length?L.reduce((a,g)=>a+att(g),0)/L.length:0,rev=L=>L.reduce((a,g)=>a+num(g.ticket_revenue_inc_gst),0);
+ const mem=S.Members.filter(m=>m._se.has(tkSe)).length,scans=done.length?done.reduce((a,g)=>a+num(g.member_scans),0)/done.length:0;
+ const owed=G.filter(g=>!has(g)&&days(g.date)<0);
+ $("#tkk").innerHTML=kpi([[`${done.length} of ${G.length}`,"home games with numbers in"],[done.length?int(avg(done)):"–",`average crowd${P.length?` (${+tkSe-1}: ${int(avg(P))})`:""}`],[money(rev(done)),`ticket income${P.length?` (${+tkSe-1}: ${money(rev(P))})`:""}`],
+  [done.length&&mem?Math.round(scans/mem*100)+"%":"–","of members at an average game"],...(owed.length?[[String(owed.length),"games waiting for numbers","red"]]:[])]);
+ $("#tktable").innerHTML=`<thead><tr><th>Round</th><th>Date</th><th>Opponent</th><th>Pre-sold</th><th>Gate</th><th>Ticket income</th><th>Member scans</th><th>3058 comps</th><th>Other comps</th><th>Crowd</th><th></th></tr></thead><tbody>${G.map(g=>{const h=has(g),n=days(g.date);
+  return`<tr><td>${esc(g.round)}</td><td>${fmtY(g.date)}</td><td>${esc(g.opponent)}${g.notes?` <span class="note">· ${esc(g.notes)}</span>`:""}</td>${h?`<td>${int(num(g.presale_tickets))}</td><td>${int(num(g.gate_tickets))}</td><td>${money(num(g.ticket_revenue_inc_gst))}</td><td>${int(num(g.member_scans))}</td><td>${int(num(g.comp_3058))}</td><td>${int(num(g.other_comps))}</td><td><b>${int(att(g))}</b></td>`:`<td colspan="7" class="note">${n<0?`<span class="over">Numbers not in yet</span>`:`Game ${when(n)}`}</td>`}<td><button type="button" class="sbtn ${!h&&n<0?"pri":""}" data-tk="${esc(g.id)}">${h?"Edit":"Enter numbers"}</button></td></tr>`}).join("")}</tbody>`}
+function openGame(id){const g=S.Matchday.find(x=>x.id===id);if(!g)return;OPS.hub.close();OPS.ev.close();const F=[["presale_tickets","Pre-sold tickets (Intix)"],["gate_tickets","Tickets sold at the gate"],["ticket_revenue_inc_gst","Ticket income inc GST ($)"],["member_scans","Member card scans"],["comp_3058","Free entry: 3058 residents"],["other_comps","Other free entry (guests, sponsors)"],["attendance","Head count, if counted (optional)"]];
+ $("#panel").innerHTML=`<div class="ph"><div><h3 id="pname">${esc(g.round)}: ${esc(g.opponent)}</h3><p style="margin:4px 0 0;color:#c9d3e6">${fmtY(g.date)} · home game</p></div><button type="button" id="dclose" aria-label="Close">×</button></div><div class="pb">
+ <form id="tkf" class="box" data-g="${esc(g.id)}"><h4>Game numbers</h4><div class="two">${F.map(([k,l])=>`<label>${l}<input id="tk-${k}" type="number" min="0" inputmode="numeric" value="${esc(g[k])}"></label>`).join("")}</div>
+ <label>Opponent<input id="tk-opponent" value="${esc(g.opponent)}"></label><label>Notes<input id="tk-notes" value="${esc(g.notes)}" placeholder="e.g. wet weather, family day"></label>
+ <p class="note" id="tk-sum"></p><div class="acts"><button class="btn" type="submit">Save</button><button class="btn btn3" type="button" id="tk-rev">Work out ticket income from sales</button></div>
+ <p class="note">Ticket income estimate uses the adult price in Settings (${money(num(S.set.ticket_price_adult)||15)}). Pre-sold and gate numbers come from Intix and the gate float; member scans from the Intix scanner report.</p></form></div>`;
+ $("#drawer").classList.add("on");$("#drawer").dataset.mid="game";tkSum();$("#dclose").focus()}
+function tkSum(){if(!$("#tk-sum"))return;const t=["presale_tickets","gate_tickets","member_scans","comp_3058","other_comps"].reduce((a,k)=>a+num($("#tk-"+k).value),0);$("#tk-sum").textContent=`Total through the gate: ${int(t)}${num($("#tk-attendance").value)?` · head count entered: ${int(num($("#tk-attendance").value))}`:""}`}
+
+/* ---------- Intix import ---------- */
+function parseCSV(t){const R=[];let row=[],f="",q=false;t=String(t).replace(/^\ufeff/,"");
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))R.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))R.push(row);return R}
+const INTIX_LAYOUT=["email","first","last","mobile","addr1","addr2","suburb","postcode","country","type","date","amount","dob","marketing"];
+function mapHead(h){const n=h.map(x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"")),f=re=>n.findIndex(x=>re.test(x)),o={};
+ o.email=f(/email/);o.first=f(/^first|givenname|firstname/);o.last=f(/^last|surname|lastname|familyname/);o.name=o.first<0?f(/^name$|fullname|customer|membername|purchaser/):-1;
+ o.mobile=f(/mobile|phone/);o.suburb=f(/suburb|city|town|locality/);o.postcode=f(/postcode|postalcode|zip/);
+ o.type=f(/membershiptype|membershipname|membershiplevel/);if(o.type<0)o.type=f(/membership|product|tickettype|^type$|package/);
+ o.amount=f(/amount|total|price|paid$/);o.date=f(/paymentdate|datepaid|paiddate|purchasedate|orderdate|transactiondate|created/);if(o.date<0)o.date=f(/date/);
+ o.marketing=f(/marketing|optin|subscribe/);o.ref=f(/^order(no|number|id)?$|reference|^ref|transaction(id|no)/);return o}
+function normType(raw){const s=String(raw||"").toLowerCase();const T=[...S.MemberTypes].sort((a,b)=>b.type.length-a.type.length);
+ const hit=T.find(t=>s.includes(t.type.toLowerCase()))||(/child|kid|u1[0-8]/.test(s)&&T.find(t=>t.type==="Junior"))||(/pension|student|conc/.test(s)&&T.find(t=>t.type==="Concession"))||(/life/.test(s)&&T.find(t=>/life/i.test(t.type)));return hit?hit.type:""}
+function normDate(v){v=String(v||"").trim();if(!v)return"";const d=pd(v)||(isNaN(Date.parse(v))?null:new Date(Date.parse(v)));return d?iso(d):""}
+let IMP=null;
+function check(){const se=$("#mi-se").value,R=parseCSV($("#mi-t").value);if(!R.length){$("#mi-pre").innerHTML=`<h4>3. Check and import</h4><p class="note">Choose a file or paste the CSV first.</p>`;return}
+ const headerless=R[0].some(x=>/@/.test(x)),h=headerless?null:R[0],body=headerless?R:R.slice(1);
+ const c=headerless?Object.fromEntries(INTIX_LAYOUT.map((k,i)=>[k,i])):mapHead(h);c.name??=-1;c.ref??=-1;
+ const g=(r,k)=>c[k]>=0&&c[k]!=null?String(r[c[k]]??"").trim():"";
+ const out={se,ren:[],nw:[],back:[],dup:[],bad:[],seen:new Set(),cols:c,headerless};const pays=nextId(S.Payments,"PY",5),mids=nextId(S.Members,"M",4);
+ for(const r of body){let first=g(r,"first"),last=g(r,"last");if(!first&&c.name>=0){const p=g(r,"name").split(/\s+/);first=p.shift()||"";last=p.join(" ")}
+  const email=g(r,"email").toLowerCase(),pc=g(r,"postcode");
+  if(!email&&!(first&&last)){out.bad.push([r.join(", ").slice(0,80),"no email or name"]);continue}
+  const typ=normType(g(r,"type"));if(!typ){out.bad.push([`${first} ${last}`.trim()||email,`membership type "${g(r,"type")||"(blank)"}" isn't in the MemberTypes tab`]);continue}
+  const k=email||key(first,last,pc);if(out.seen.has(k)){out.dup.push([`${first} ${last}`,"appears twice in this file"]);continue}out.seen.add(k);
+  let m=(email&&S.byEmail.get(email))||S.byName.get(key(first,last,pc));
+  const amt=g(r,"amount")!==""?num(g(r,"amount")):price(typ,se),pay={id:"",member_id:"",season:se,membership_type:typ,amount_inc_gst:amt,paid_date:normDate(g(r,"date"))||TODAY,channel:/life/i.test(typ)?"Complimentary":"Online",ref:g(r,"ref")||"Intix",is_sample:""};
+  if(m){if(m._se.has(se)){out.dup.push([nm(m),`already has a ${se} membership`]);continue}pay.id=pays();pay.member_id=m.id;(m._se.has(String(+se-1))?out.ren:out.back).push({m,pay})}
+  else{const mk=g(r,"marketing").toLowerCase();const nmM={id:mids(),first_name:first,last_name:last,email,mobile:g(r,"mobile"),suburb:g(r,"suburb"),postcode:pc,member_since:se,marketing_opt_in:/^(n|no|false|0|opted out|out)/.test(mk)?"No":"Yes",renewal_status:"",status_note:"",intix_id:"",added:TODAY,source:"Intix import",is_sample:""};
+   pay.id=pays();pay.member_id=nmM.id;out.nw.push({m:nmM,pay})}}
+ IMP=out;const L=(t,a,f)=>a.length?`<details ${a.length<=8?"open":""}><summary><b>${a.length}</b> ${t}</summary><ul style="margin:6px 0;padding-left:18px">${a.slice(0,30).map(f).join("")}${a.length>30?`<li class="note">and ${a.length-30} more</li>`:""}</ul></details>`:"";
+ const read=Object.entries({email:"email",first:"first name",last:"last name",name:"name",type:"membership type",date:"payment date",amount:"amount",postcode:"postcode",suburb:"suburb",mobile:"mobile",marketing:"marketing opt-in"}).filter(([k])=>c[k]>=0).map(([,v])=>v);
+ const miss=["email","type","date"].filter(k=>!(c[k]>=0));const n=out.ren.length+out.back.length+out.nw.length;
+ $("#mi-pre").innerHTML=`<h4>3. Check and import</h4><p style="margin:0 0 8px">${int(body.length)} rows read${headerless?" (Intix member import layout, no header row)":""}. Columns found: ${read.join(", ")}.${miss.length?` <span class="h-bad">Not found: ${miss.join(", ")}${miss.includes("date")?" (today's date will be used)":""}.</span>`:""}</p>
+ ${L(`renewals from ${+se-1}`,out.ren,x=>`<li>${esc(nm(x.m))} · ${esc(x.pay.membership_type)} · ${fmt(x.pay.paid_date)}</li>`)}${L("lapsed members coming back",out.back,x=>`<li>${esc(nm(x.m))} · last paid ${esc(x.m._pays.at(-1)?.season||"")}</li>`)}
+ ${L("new members (added to the Members tab)",out.nw,x=>`<li>${esc(nm(x.m))} · ${esc(x.pay.membership_type)} · ${esc(x.m.suburb)}</li>`)}${L("skipped: already in the hub",out.dup,x=>`<li>${esc(x[0])}: ${esc(x[1])}</li>`)}${L("couldn't be read",out.bad,x=>`<li class="h-bad">${esc(x[0])}: ${esc(x[1])}</li>`)}
+ <div class="acts"><button class="btn" type="button" id="mi-apply" ${n?"":"disabled"}>Import ${int(n)} membership${n===1?"":"s"} for ${esc(se)}</button></div><p class="note">Contact details of existing members aren't changed by an import. Update them in the Members tab if they've moved.</p>`}
+async function apply(){const o=IMP;if(!o)return;const all=[...o.ren,...o.back,...o.nw],newM=o.nw.map(x=>x.m),P=all.map(x=>x.pay);
+ const ok=await save(`Imported ${P.length} memberships`,[["Members",newM],["Payments",P]],[],()=>{S.Members.push(...newM);S.Payments.push(...P)});
+ if(ok){IMP=null;$("#mi-pre").innerHTML=`<h4>Imported</h4><p>${o.ren.length} renewals, ${o.back.length} won back and ${o.nw.length} new members for ${esc(o.se)}. <a href="#members">See the numbers</a>.</p>`;$("#mi-t").value="";$("#mi-f").value=""}}
+function demoFile(){const due=S.Members.filter(m=>m._st==="due"&&!m._block&&m.email).slice(0,14),lap=S.Members.filter(m=>m._st==="lapsed"&&m.email).slice(0,2),cur=S.Members.find(m=>m._cur&&m.email);
+ const rows=[["Email Address","First Name","Last Name","Mobile Number","Suburb","Postcode","Membership Type","Payment Date","Amount Paid","Marketing","Order Number"]];let n=88410;
+ const d=i=>{const x=new Date(today);x.setDate(x.getDate()-(i%4));return x.toLocaleDateString("en-AU")};
+ [...due,...lap].forEach((m,i)=>rows.push([m.email,m.first_name,m.last_name,m.mobile,m.suburb,m.postcode,`${SE} ${m._type} Membership`,d(i),price(m._type,SE),m.marketing_opt_in==="No"?"Opted out":"Opted in",String(n++)]));
+ [["Sam","Rivers","3058","Coburg","Family"],["Priya","Natarajan","3044","Pascoe Vale","Adult"],["Tom","Okafor","3056","Brunswick","Junior"],["Grace","Whitfield","3058","Coburg North","Concession"],["Leo","Marchetti","3046","Oak Park","Adult"]]
+  .forEach(([f,l,pc,sb,t],i)=>rows.push([`${f}.${l}${40+i}@example.com`.toLowerCase(),f,l,"0491 570 156",sb,pc,`${SE} ${t} Membership`,d(i),price(t,SE),"Opted in",String(n++)]));
+ if(cur)rows.push([cur.email,cur.first_name,cur.last_name,cur.mobile,cur.suburb,cur.postcode,`${SE} ${cur._type} Membership`,d(0),price(cur._type,SE),"Opted in",String(n++)]);
+ rows.push(["","","","","","","Game day pass","","15","",String(n++)]);
+ $("#mi-t").value=rows.map(r=>r.map(csvCell).join(",")).join("\n");$("#mi-se").value=SE;check()}
+function rImport(){const s=$("#mi-se");if(!s.options.length)s.innerHTML=[SE,String(+SE+1),PR].map(x=>`<option>${x}</option>`).join("")}
+
+/* ---------- This week items for Home ---------- */
+function weekItems(){const L=[];if(!S.camp)return L;
+ for(const c of S.camp){if(sent(c))continue;const n=days(c.send_on);if(n===null||n>14)continue;const a=audience(c).length;
+  L.push({ty:"Members",n,date:c.send_on,text:`<button type="button" class="lnk" data-mstep="${esc(c.id)}"><strong>${esc(c.step)}</strong></button>`,sub:`${esc(c.channel)} to ${int(a)} members · ${esc(c.audience)}`,plain:`${c.step}: ${c.channel} to ${a} members`,act:`<button type="button" class="sbtn ${n<=0?"pri":""}" data-mstep="${esc(c.id)}">Get list</button>`})}
+ const will=S.Members.filter(m=>m._st==="due"&&m._lc?.outcome==="Will renew"&&days(m._lc.date)<=-14);
+ if(will.length)L.push({ty:"Members",n:0,date:TODAY,text:`<a href="#mrenew" data-mwill><strong>${will.length} member${will.length>1?"s":""} said they'd renew but haven't paid</strong></a>`,sub:"Said so two or more weeks ago · a friendly nudge",plain:`${will.length} members said they'd renew but haven't paid`,act:`<a class="sbtn" href="#mrenew" data-mwill>See them</a>`});
+ for(const g of S.Matchday){if(String(g.season)!==SE||has(g))continue;const n=days(addD(g.date,2));if(n===null||n>14||days(g.date)>=0)continue;
+  L.push({ty:"Tickets",n,date:addD(g.date,2),text:`<button type="button" class="lnk" data-tk="${esc(g.id)}"><strong>${esc(g.round)} crowd and ticket numbers</strong></button>`,sub:`Home game ${fmt(g.date)} · from Intix and the gate`,plain:`Enter ${g.round} crowd and ticket numbers`,act:`<button type="button" class="sbtn pri" data-tk="${esc(g.id)}">Enter</button>`})}
+ return L}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{const t=e.target,b=t.closest("[data-mem],[data-mstep],[data-mmore],[data-msent],[data-mcsv],[data-mbcc],[data-mmsg],[data-mmail],[data-munblock],[data-tk],[data-tks],[data-mwill]");
+ if(t.id==="dclose"&&$("#drawer").dataset.mid){closeM();return}
+ if(t.id==="mcopy"){copy(weeklyText(),"Weekly update copied.");return}
+ if(t.id==="mlstep"){const c=S.camp.find(c=>/lapsed/i.test(c.audience));if(c)openStep(c.id);else toast("No win-back step in the MemberCampaign tab.");return}
+ if(t.id==="maexp"){download(`coburg-members-${TODAY}.csv`,memRows(listRows()));return}
+ if(t.id==="mi-go"){check();return}if(t.id==="mi-demo"){demoFile();return}if(t.id==="mi-apply"){t.disabled=true;await apply();return}
+ if(t.id==="tk-rev"){$("#tk-ticket_revenue_inc_gst").value=Math.round((num($("#tk-presale_tickets").value)+num($("#tk-gate_tickets").value))*(num(S.set.ticket_price_adult)||15));return}
+ if(!b)return;const d=b.dataset;
+ if(d.mwill!==undefined){setTimeout(()=>{$("#mrf").value="will";rRenew()},0);return}
+ if(d.mem){openM(d.mem);return}if(d.mstep){openStep(d.mstep);return}if(d.tk){openGame(d.tk);return}
+ if(d.tks){tkSe=d.tks;rTickets();return}
+ if(d.mmore){if(d.mmore==="mr"){mrN*=2;rRenew()}else if(d.mmore==="ml"){mlN*=2;rLapsed()}else{maN*=2;rList()}return}
+ const c=S.MemberCampaign.find(x=>x.id===(d.mcsv||d.mbcc||d.mmsg||d.msent));
+ if(d.mcsv){download(`${c.step.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}-${TODAY}.csv`,memRows(audience(c)));return}
+ if(d.mbcc){const em=audience(c).map(m=>m.email).filter(Boolean);copy(em.join("; "),`${em.length} emails copied. Paste into BCC in batches of 50.`);return}
+ if(d.mmsg){copy((c.subject?`Subject: ${fill(c.subject)}\n\n`:"")+fill(c.body),"Message copied.");return}
+ if(d.msent){const n=audience(c).length;if(await save(`${c.step} marked sent`,[],[["MemberCampaign",c,{sent_date:TODAY,sent_count:n}]],()=>{c.sent_date=TODAY;c.sent_count=n})){openStep(c.id);refresh()}return}
+ if(d.mmail){const m=M_(d.mmail),cc=S.camp.find(x=>/not renewed/i.test(x.audience)&&x.subject)||S.camp[0];copy(`To: ${m.email}\nSubject: ${fill(cc?.subject||"Your Coburg FC membership",m)}\n\n${fill(cc?.body||"",m)}`,"Email copied, with their name filled in.");return}
+ if(d.munblock){const m=M_(d.munblock);if(await save("Back on reminder lists",[],[["Members",m,{renewal_status:"",status_note:""}]],()=>{m.renewal_status="";m.status_note=""})){openM(m.id);refresh()}return}});
+document.addEventListener("submit",async ev=>{const f=ev.target;if(!["mcon","mpay","madd","tkf"].includes(f.id))return;ev.preventDefault();
+ if(f.id==="mcon"){const m=M_(f.dataset.m),o=$("#mc-o").value,c={id:nextId(S.MemberContacts,"MC",3)(),date:TODAY,member_id:m.id,channel:$("#mc-c").value,summary:$("#mc-n").value.trim(),outcome:o,by:"Hugo Moyes",is_sample:""};
+  const blk=["Not renewing","Do not contact"].includes(o),ch=blk?{renewal_status:o,status_note:c.summary}:null;
+  if(await save("Contact logged",[["MemberContacts",[c]]],ch?[["Members",m,ch]]:[],()=>{S.MemberContacts.push(c);if(ch)Object.assign(m,ch)})){openM(m.id);refresh()}return}
+ if(f.id==="mpay"){const m=M_(f.dataset.m),p={id:nextId(S.Payments,"PY",5)(),member_id:m.id,season:SE,membership_type:$("#mp-t").value,amount_inc_gst:num($("#mp-a").value),paid_date:$("#mp-d").value||TODAY,channel:$("#mp-c").value,ref:"Manual",is_sample:""};
+  if(await save("Payment recorded",[["Payments",[p]]],m._block?[["Members",m,{renewal_status:"",status_note:""}]]:[],()=>{S.Payments.push(p);m.renewal_status="";m.status_note=""})){openM(m.id);refresh()}return}
+ if(f.id==="madd"){const fn=$("#ma-f").value.trim(),ln=$("#ma-l").value.trim(),em=$("#ma-e").value.trim().toLowerCase(),pc=$("#ma-p").value.trim();
+  const dup=(em&&S.byEmail.get(em))||S.byName.get(key(fn,ln,pc));if(dup){$("#ma-msg").innerHTML=`Already a member record: <button type="button" class="lnk" data-mem="${esc(dup.id)}"><strong>${esc(nm(dup))}</strong></button>. Record their payment there instead.`;return}
+  const m={id:nextId(S.Members,"M",4)(),first_name:fn,last_name:ln,email:em,mobile:$("#ma-m").value.trim(),suburb:$("#ma-s").value.trim(),postcode:pc,member_since:SE,marketing_opt_in:$("#ma-o").value,renewal_status:"",status_note:"",intix_id:"",added:TODAY,source:"Manual",is_sample:""};
+  const ch=$("#ma-c").value,t=$("#ma-t").value,p=ch?{id:nextId(S.Payments,"PY",5)(),member_id:m.id,season:SE,membership_type:t,amount_inc_gst:price(t,SE),paid_date:TODAY,channel:ch,ref:"Manual",is_sample:""}:null;
+  if(await save("Member added",[["Members",[m]],["Payments",p?[p]:[]]],[],()=>{S.Members.push(m);if(p)S.Payments.push(p)})){f.reset();$("#ma-msg").textContent="";$("#madd-d").open=false;refresh();openM(m.id)}return}
+ if(f.id==="tkf"){const g=S.Matchday.find(x=>x.id===f.dataset.g),ch={};for(const k of["presale_tickets","gate_tickets","ticket_revenue_inc_gst","member_scans","comp_3058","other_comps","attendance","opponent","notes"]){const v=$("#tk-"+k).value.trim();if(String(g[k]??"")!==v)ch[k]=v}
+  if(!Object.keys(ch).length){closeM();return}if(await save(`${g.round} numbers`,[],[["Matchday",g,ch]],()=>Object.assign(g,ch))){closeM();refresh()}}});
+document.addEventListener("input",e=>{const id=e.target.id;if(/^tk-/.test(id))tkSum();if(id==="mrq"){mrN=60;rRenew()}if(id==="mlq"){mlN=60;rLapsed()}if(id==="maq"){maN=100;rList()}});
+document.addEventListener("change",e=>{const id=e.target.id;if(id==="mrt"||id==="mrf"){mrN=60;rRenew()}if(id==="mlf")rLapsed();if(id==="mas"||id==="mat"){maN=100;rList()}
+ if(id==="mi-f"&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$("#mi-t").value=r.result;check()};r.readAsText(e.target.files[0])}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").dataset.mid)closeM()});
+$("#drawer").addEventListener("click",e=>{if(e.target.id==="drawer"&&$("#drawer").dataset.mid)closeM()});
+function refresh(){const v=OPS.view();if(["members","mrenew","mlapsed","mlist","tickets","mimport"].includes(v))render(v);else if(v==="home")OPS.home()}
+OPS.mem={load,route:h=>render(h),weekItems,close:closeM,get S(){return S}};
 }
 </script>
 <script>OPS.start()</script>

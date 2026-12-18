@@ -208,3 +208,45 @@ Club calendar entries that aren't events, hires or fixtures: sponsor deadlines a
 A `Parkview blackout` row with `parkview_blocked = Yes` blocks the room. Entries longer than a week show on their first and last day only.
 
 The hub also flags a club event booked in the Parkview Room on a home game day, unless it's match day hospitality.
+
+## Membership and match day tabs
+
+Intix stays the system members buy and renew in. The hub imports Intix CSV exports (Members ▸ Import from Intix) to track renewals, win-backs and progress against the Strategic Plan target of 1,000+ members. 1,032 members in 2026 and the 1,000 target come from the Strategic Plan; every other membership row is SAMPLE.
+
+```
+Members ◀── Payments        (one row per member per season: the season counts)
+   ▲
+   └── MemberContacts       (personal calls and emails)
+MemberCampaign: the season's reminder steps; each step's list is worked out on the day
+MemberTypes: prices and what each type includes
+Matchday: crowd and ticket numbers per home game
+```
+
+### Members
+`id, first_name, last_name, email, mobile, suburb, postcode, member_since, marketing_opt_in (Yes, No), renewal_status (blank, Not renewing, Do not contact), status_note, intix_id, added, source (Intix import, Manual), is_sample`
+
+One row per person. Status is worked out from Payments, not stored: a member this season; due to renew (paid last season, not this one); lapsed (paid two seasons ago, not last season). The import matches people by email, then by first name + last name + postcode. `renewal_status` keeps a member off reminder lists.
+
+### Payments
+`id, member_id, season, membership_type, amount_inc_gst, paid_date, channel (Online, At the ground, Phone, Bank transfer, Complimentary), ref, is_sample`
+
+One row per membership per season. A member counts towards a season when they have a row for it. Life members get a $0 row each season. The weekly chart counts from each season's first `paid_date`.
+
+### MemberContacts
+`id, date, member_id, channel (Call, Email, SMS, In person), summary, outcome (Will renew, Thinking about it, Left message, No answer, Not renewing, Do not contact, Renewed), by, is_sample`
+
+### MemberCampaign
+`id, season, step, audience, channel, send_on, subject, body, sent_date, sent_count, is_sample`
+
+`audience` is read as text: starting with "Every" = this season's and last season's members plus lapsed; containing "lapsed" = lapsed members (add "opt-in" to keep to members who opted in to marketing); containing "Joined" = new this season; "10+" = only members of 10 or more seasons; anything else = last season's members who haven't renewed. Merge fields in `subject` and `body`: `{first_name}`, `{type}`, `{renew_link}` (Settings `member_renew_link`), `{round1}`.
+
+### MemberTypes
+`type, price_2027_inc_gst, price_2026_inc_gst, game_entry, inclusions, is_sample`. Import file membership names are matched to `type` by text ("2027 Adult Membership" → Adult). Add a `price_<season>_inc_gst` column each year.
+
+### Matchday
+`id, season, round, date, opponent, presale_tickets, gate_tickets, ticket_revenue_inc_gst, member_scans, comp_3058, other_comps, attendance, notes, is_sample`
+
+`attendance` is a head count if one was taken; left blank, the hub adds up the five entry columns. `comp_3058` is free entry for 3058 residents (the club ran this in 2025; check it still applies).
+
+### Settings keys used by membership
+`member_target_2027, members_2026_actual, member_note, member_renew_link, ticket_price_adult, ticket_price_concession`
