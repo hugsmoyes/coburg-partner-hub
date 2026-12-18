@@ -1495,6 +1495,7 @@ const kpi=a=>a.map(k=>`<div class="k ${k[2]||""}"><b>${k[0]}</b><span>${esc(k[1]
 function render(v){({members:rOver,mrenew:rRenew,mlapsed:rLapsed,mlist:rList,tickets:rTickets,mimport:rImport}[v]||(()=>{}))()}
 
 function rOver(){const s=stats(),gap=s.cur-s.ly;
+ if(!S.Payments.length){$("#mk").innerHTML="";$("#mtarget").innerHTML=`<strong>No memberships in the hub yet.</strong><p class="note" style="margin:6px 0 0">Export this season's and last season's memberships from Intix and bring them in with <a href="#mimport">Import from Intix</a>. Everything on this page fills in from there.</p>`;["#mchart","#mweeks","#mtypes","#msubs"].forEach(x=>$(x).innerHTML="");return}
  $("#mk").innerHTML=kpi([[int(s.cur),`members for ${SE} (target ${int(TGT)})`],[(gap>0?"+":gap<0?"−":"")+int(Math.abs(gap)),`vs this time last year (${int(s.ly)})`,gap<0?"red":""],
   [Math.round(s.prev?s.ren/s.prev*100:0)+"%",`of ${PR} members renewed (${int(s.ren)} of ${int(s.prev)})`],[int(s.newM),`new members${s.back?`, ${s.back} of them won back`:""}`],
   [money(s.rev),`membership income ${SE} (inc GST)`]]);
@@ -1683,7 +1684,7 @@ function rImport(){const s=$("#mi-se");if(!s.options.length)s.innerHTML=[SE,Stri
 /* ---------- This week items for Home ---------- */
 function weekItems(){const L=[];if(!S.camp)return L;
  for(const c of S.camp){if(sent(c))continue;const n=days(c.send_on);if(n===null||n>14)continue;const a=audience(c).length;
-  L.push({ty:"Members",n,date:c.send_on,text:`<button type="button" class="lnk" data-mstep="${esc(c.id)}"><strong>${esc(c.step)}</strong></button>`,sub:`${esc(c.channel)} to ${int(a)} members · ${esc(c.audience)}`,plain:`${c.step}: ${c.channel} to ${a} members`,act:`<button type="button" class="sbtn ${n<=0?"pri":""}" data-mstep="${esc(c.id)}">Get list</button>`})}
+  if(!a)continue;L.push({ty:"Members",n,date:c.send_on,text:`<button type="button" class="lnk" data-mstep="${esc(c.id)}"><strong>${esc(c.step)}</strong></button>`,sub:`${esc(c.channel)} to ${int(a)} members · ${esc(c.audience)}`,plain:`${c.step}: ${c.channel} to ${a} members`,act:`<button type="button" class="sbtn ${n<=0?"pri":""}" data-mstep="${esc(c.id)}">Get list</button>`})}
  const will=S.Members.filter(m=>m._st==="due"&&m._lc?.outcome==="Will renew"&&days(m._lc.date)<=-14);
  if(will.length)L.push({ty:"Members",n:0,date:TODAY,text:`<a href="#mrenew" data-mwill><strong>${will.length} member${will.length>1?"s":""} said they'd renew but haven't paid</strong></a>`,sub:"Said so two or more weeks ago · a friendly nudge",plain:`${will.length} members said they'd renew but haven't paid`,act:`<a class="sbtn" href="#mrenew" data-mwill>See them</a>`});
  for(const g of S.Matchday){if(String(g.season)!==SE||has(g))continue;const n=days(addD(g.date,2));if(n===null||n>14||days(g.date)>=0)continue;
