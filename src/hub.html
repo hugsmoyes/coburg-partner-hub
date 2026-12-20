@@ -31,6 +31,7 @@ nav{background:var(--navy2)}
 nav .in{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#dfe6f3;text-decoration:none;font:500 14px Roboto;text-transform:uppercase;padding:14px 14px;white-space:nowrap;border-bottom:3px solid transparent}
 nav a[aria-current=page]{color:#fff;border-color:var(--red)}
+@media(max-width:600px){nav .in{padding:0 6px;gap:0}nav .in a{font-size:13px;letter-spacing:-.1px}}
 main{max-width:1240px;margin:auto;padding:20px 16px 60px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:14px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
@@ -151,8 +152,12 @@ td select{padding:6px;border:1px solid var(--line);border-radius:4px;background:
 .setup li{margin:2px 0}.setup .warn{color:var(--warn)}
 .subnav{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
 .form3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.bdoc .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+@media screen and (max-width:760px){.bdoc .bgrid{grid-template-columns:minmax(0,1fr)}.doc .dh{padding:16px}.doc .db{padding:14px 16px 18px}.doc h3{font-size:24px}.doc .dh img{width:48px}}
+.bdoc .btrack{display:flex;height:16px;border-radius:3px;overflow:hidden;background:#e9ecf1;margin:6px 0}.bdoc .btrack i{display:block;height:100%}
+.bdoc table{width:100%}.bdoc .lead{font-size:15px;margin:0 0 4px}.bdoc .tagr{color:#B3112C;font-weight:500}.bdoc .tagw{color:#a35b00;font-weight:500}
 .doc .ok{color:#1f7a44}.doc .bad{color:#B3112C}.doc a{color:#01245E}
-@media print{body:not(.printing-runsheet):not(.printing-quote) main>section:not(#v-reports):not(#v-ereports){display:none!important}header,nav,.sample,.tools,.subnav,.acts,.chips,details,#toast,#v-reports>*:not(.printme),#v-ereports>*:not(.printme){display:none!important}body{background:#fff}main{padding:0;max-width:none}.printme .doc{border:0}.printme{display:block!important}}
+@media print{body:not(.printing-runsheet):not(.printing-quote) main>section:not(#v-reports):not(#v-ereports):not(#v-board){display:none!important}header,nav,.sample,.tools,.subnav,.acts,.chips,details,#toast,#v-reports>*:not(.printme),#v-ereports>*:not(.printme),#v-board>*:not(.printme){display:none!important}body{background:#fff}.doc,.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.bdoc h4{break-after:avoid}.bdoc table{break-inside:avoid}.bdoc .db{padding:12px 4px}.bdoc .dh{padding:14px 18px}.bdoc .dh img{width:48px}.bdoc h3{font-size:24px}.bdoc h4{font-size:14px;margin:12px 0 5px}.bdoc td,.bdoc th{padding:3px 6px;font-size:11.5px;line-height:1.3}.bdoc .lead,.bdoc li{font-size:12px}.bdoc .stats b{font-size:18px}.bdoc .stats span{font-size:10.5px}.bdoc .fine{font-size:10px}main{padding:0;max-width:none}.printme .doc{border:0}.printme{display:block!important}}
 @media(max-width:600px){.task{flex-wrap:wrap;row-gap:6px}.task .ty{order:0}.task .when{order:1;margin-left:auto}.task .tx{order:2;flex:1 1 100%}.task .ac{order:3}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.k{padding:10px 12px}.k b{font-size:24px}.cash span{font-size:10px}.cash b{font-size:10px}}
 
 .ty.Task{background:light-dark(#e6edf9,#1a2a4a)}.ty.RSVP{background:light-dark(#e8f5ec,#16301f)}.ty.Hire{background:light-dark(#fff3df,#3a2a12)}.ty.Supplier{background:light-dark(#f1e8fb,#2a1d3d)}.ty.Event{background:light-dark(#fde8e8,#3a1820)}
@@ -195,6 +200,7 @@ td input.num{width:96px;text-align:right}
 nav.sub{background:var(--card);border-bottom:1px solid var(--line)}
 nav.sub a{color:var(--ink);text-transform:none;font:500 15px Roboto;padding:11px 12px}
 nav.sub a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+@media(max-width:600px){nav.sub .in{flex-wrap:wrap;overflow:visible}nav.sub .in a{font-size:14px}}
 nav[hidden]{display:none}
 .ty.Follow{background:light-dark(#eef0f4,#202a3f)}.ty.Approval{background:light-dark(#fff0c2,#3a3212)}
 .ty.Proposal{background:light-dark(#e8f5ec,#16301f)}
@@ -211,7 +217,7 @@ a.tk:hover{border-color:var(--navy2)}
  .top{padding:8px 12px;gap:10px;flex-wrap:nowrap}.top img{width:34px}.top h1{font-size:22px}.top p{display:none}
  .src{gap:6px}.src #srcTxt{display:none}.src .hl,.src button{padding:6px 8px;min-height:36px;font-size:13px}
  .sample{font-size:12px;padding:4px 10px}.sample #mode{display:none}
- nav .in a{padding:12px 10px}
+ nav .in a{padding:12px 10px}nav:not(.sub) .in a{padding:12px 7px}
 }
 
 .ty.Members{background:light-dark(#fde8e8,#3a1820)}.ty.Tickets{background:light-dark(#eef0f4,#202a3f)}
@@ -320,6 +326,13 @@ pre.msg{white-space:pre-wrap;font:14px/1.5 Roboto,Arial,sans-serif;background:va
 <article class="doc" id="doc"></article>
 </div></div>
 <h2 style="margin-top:26px">Proposals</h2><div class="scroll"><table class="stack" id="prtable"></table></div>
+</section>
+<section id="v-board" hidden>
+<h2>Board summary</h2>
+<p class="note" style="margin-top:0">One page for the GM and board: sponsorship revenue against target, renewals still to land, new business, cash, members, and events and room hire. It is worked out from the same data as the rest of the hub, so it is always current.</p>
+<div class="acts"><button class="btn btn2" type="button" id="bprint">Print or save as PDF</button><button class="btn btn3" type="button" id="bcopy">Copy text</button></div>
+<p class="note" id="bmsg" role="status"></p>
+<div class="printme"><article class="doc bdoc" id="bdoc"></article></div>
 </section>
 <section id="v-reports" hidden>
 <h2>Sponsor reports</h2>
@@ -566,7 +579,7 @@ const NAV=[["Home",[["home","This week"]]],
  ["Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"]]],
  ["Events",[["calendar","Calendar"],["events","Events"],["hospitality","Partner hospitality"],["hire","Parkview hire"],["suppliers","Suppliers"]]],
  ["Members",[["members","Overview"],["mrenew","Renewals"],["mlapsed","Win-back"],["mlist","All members"],["tickets","Match day tickets"],["mimport","Import from Intix"]]],
- ["Reports",[["reports","Sponsor reports"],["ereports","Events reports"]]]];
+ ["Reports",[["board","Board summary"],["reports","Sponsor reports"],["ereports","Events reports"]]]];
 const EVV=["calendar","events","event","hospitality","hire","suppliers","ereports"],MEMV=["members","mrenew","mlapsed","mlist","tickets","mimport"];
 let cur="home";O.view=()=>cur;
 function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==="week")h="home";
@@ -576,7 +589,7 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==
  $("#nav1").innerHTML=NAV.map(x=>`<a href="#${x[1][0][0]}"${x===g?' aria-current="page"':""}>${x[0]}</a>`).join("");
  $("#nav2").innerHTML=g[1].map(x=>`<a href="#${x[0]}"${x[0]===nv?' aria-current="page"':""}>${x[1]}</a>`).join("");
  $("#nav2").parentElement.hidden=g[1].length<2;
- if(v==="home")O.home();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v)}
+ if(v==="home")O.home();else if(v==="board")O.board();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v)}
 O.route=route;
 addEventListener("hashchange",()=>{O.hub.close();O.ev.close();O.mem.close();route();scrollTo(0,0)});
 
@@ -605,11 +618,40 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-hf]");if(b
   const txt=`Coburg FC ops: what's due, week of ${today.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})}\n\n`+F.map(x=>`- ${x.n<0?"OVERDUE ":""}${fmt(x.d)}: ${x.plain} [${x.area}]`).join("\n");
   navigator.clipboard?.writeText(txt).then(()=>O.toast("List copied."),()=>O.toast("Copy was blocked by the browser."))}});
 
+/* ---------- Board summary: one page for the GM and board ---------- */
+O.board=()=>{const el=$("#bdoc");if(!el||!O.hub||!O.ev||!O.mem)return;
+ let H,E,M;try{H=O.hub.board();E=O.ev.board();M=O.mem.board()}catch(err){el.innerHTML=`<div class="db"><p>The board summary couldn't be worked out from this data (${esc(err.message)}).</p></div>`;return}
+ const pct=(a,b)=>b?Math.round(a/b*100):0,w=x=>Math.min(100,x/H.tgt*100).toFixed(1)+"%",row=(a,b,c)=>`<tr><td>${a}</td><td class="n">${b}</td>${c!==undefined?`<td class="n">${c}</td>`:""}</tr>`;
+ const asAt=today.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}),gap=Math.max(0,H.tgt-H.sec-H.pipe),ly=M.cur-M.ly;
+ const hl=h=>h==="At risk"?`<span class="tagr">At risk</span>`:h==="Watch"?`<span class="tagw">Watch</span>`:esc(h||"");
+ const mem=M.empty?`<p>No members imported yet. The first Intix export fills this in.</p>`:`<table><tbody>${row(`Members signed for ${M.SE}`,`${M.cur.toLocaleString("en-AU")} of ${M.TGT.toLocaleString("en-AU")}`)}${row("Same day last year",`${M.ly.toLocaleString("en-AU")} (${ly>=0?"+":"−"}${Math.abs(ly).toLocaleString("en-AU")})`)}${row(`${M.PR} members renewed so far`,`${M.ren.toLocaleString("en-AU")} (${pct(M.ren,M.prev)}%)`)}${M.proj?row("Finish on last year's pattern",`about ${M.proj.toLocaleString("en-AU")}`):""}${row("Membership income so far (inc GST)",money(M.rev))}</tbody></table>`;
+ el.innerHTML=`<div class="dh"><img src="${$(".top img").src}" alt=""><div><h3>Board summary</h3><p>Coburg Football Club · commercial, events and members · as at ${esc(asAt)}</p></div></div><div class="db">
+ <div class="stats"><div><b>${pct(H.sec,H.tgt)}%</b><span>of the ${money(H.tgt)} ${H.SEASON} sponsorship target signed</span></div><div><b>${money(H.pipe+H.risk)}</b><span>in renewals still to land (${H.open.length} partners)</span></div><div><b>${money(H.xV)}</b><span>new-business pipeline (${H.xN} prospects)</span></div><div><b>${M.empty?"–":M.cur.toLocaleString("en-AU")}</b><span>members for ${M.SE} (target ${M.TGT.toLocaleString("en-AU")})</span></div></div>
+ <div class="bgrid"><div>
+ <h4>Sponsorship vs target</h4>
+ <p class="lead"><strong>${money(H.sec)}</strong> signed for ${H.SEASON} from ${H.secN} partners. If every deal still in play signs, the gap to target is <strong>${money(gap)}</strong>.</p>
+ <div class="btrack" role="img" aria-label="Signed ${money(H.sec)}, in play ${money(H.pipe)}, at risk ${money(H.risk)} of ${money(H.tgt)}"><i style="width:${w(H.sec)};background:#01245E"></i><i style="width:${w(H.pipe)};background:#9fb1d3"></i><i style="width:${w(H.risk)};background:#CF2E2E"></i></div>
+ <table><tbody>${row(`Signed for ${H.SEASON}`,money(H.sec))}${row("In negotiation",money(H.pipe))}${row(`At risk (${H.PREV} value, ${H.riskN} partners)`,money(H.risk))}${row(`Lost from ${H.PREV}`,money(H.lost))}${row(`${H.PREV} partner revenue, for comparison`,money(H.v26))}</tbody></table>
+ <h4>Cash</h4><table><tbody>${row(`Sponsor invoices overdue (${H.odN})`,money(H.odV))}${row("Sponsor invoices due in the next 90 days",money(H.n90V))}</tbody></table>
+ <h4>New business</h4><p class="lead">${H.won} of ${H.ntgt} new partners won (Strategic Plan: 10+ a year).</p>
+ <table><thead><tr><th>Stage</th><th class="n">Prospects</th><th class="n">Est. value</th></tr></thead><tbody>${H.xStages.map(x=>row(esc(x[0]),x[1],money(x[2]))).join("")||row("No open prospects","")}</tbody></table>
+ </div><div>
+ <h4>Renewals still to land</h4>
+ <table><thead><tr><th>Partner</th><th>Stage</th><th class="n">${H.PREV}</th></tr></thead><tbody>${H.open.slice(0,8).map(p=>`<tr><td>${esc(p.name)}<br><span style="font-size:12px;color:#666">${esc(p.tier)}${p.h==="At risk"||p.h==="Watch"?" · "+hl(p.h):""}</span></td><td>${esc(p.stage)}</td><td class="n">${money(p.v26)}</td></tr>`).join("")}${H.open.length>8?`<tr><td colspan="3" style="color:#666">and ${H.open.length-8} smaller partners worth ${money(H.open.slice(8).reduce((a,p)=>a+p.v26,0))}</td></tr>`:""}</tbody></table>
+ <h4>Members</h4>${mem}
+ <h4>Events and room hire</h4><table><tbody>${row(`Parkview room hire booked (target ${money(E.hireT)})`,money(E.hire))}${row("Room hire quoted, not yet booked",money(E.hireQ))}${row(`Budgeted net from ${E.evN} events${E.netT?` (target ${money(E.netT)})`:""}`,money(E.net))}</tbody></table>
+ </div></div>
+ <h4>Decisions needed</h4><ul>${H.approvals.map(a=>`<li><strong>${esc(a.name)}</strong>: ${esc(a.pkg)} proposal, ${money(a.v)} a season for ${a.term} year${a.term>1?"s":""}, needs ${esc(a.who)} approval${a.v*a.term>=H.thr?" (over the board threshold)":""}.</li>`).join("")||"<li>No proposals waiting for approval.</li>"}${H.dMiss?`<li>${H.dMiss} sponsor deliverables were missed in ${H.PREV} (${pct(H.dDone,H.dDone+H.dMiss)}% delivered). Missed items are the main reason partners are flagged at risk; make-good offers are drafted in the hub.</li>`:""}</ul>
+ <p class="fine">${O.live?"Live figures from the club's Google Sheet.":"Sample data: every partner, member, event, amount and the sponsorship, events and room hire targets are made up for a demo. The 1,000-member target and 1,032 members in 2026 are from the club's Strategic Plan 2025-29."} Sponsorship amounts ex GST.</p></div>`};
+document.addEventListener("click",e=>{if(e.target.closest("#bprint")){location.hash="#board";setTimeout(()=>print(),50)}
+ else if(e.target.closest("#bcopy"))navigator.clipboard?.writeText($("#bdoc").innerText).then(()=>$("#bmsg").textContent="Board summary text copied.",()=>$("#bmsg").textContent="Copy was blocked by the browser. Select the text and copy it instead.")});
+
 /* toolkit: links other parts of the club's ops kit; ones not built yet show as coming soon */
 const L=CFG.links||{};
 const TK=[["Sponsor portal","What a sponsor sees: their package, deliverables, artwork, RSVPs and invoices.","portal/"],
  ["Prospect list","Researched local businesses to approach for 2027, with why each fits.",L.prospects],
  ["Sponsor email templates","Renewal, welcome, artwork and RSVP emails ready to personalise.",L.templates],
+ ["Board summary","One page for the GM and board: revenue vs target, renewals, pipeline, cash, members, events.","#board"],
  ["2027 club calendar","Fixture, functions, room hire, sponsor deadlines and public holidays.","#calendar"],
  ["How the data fits together","Every tab and column the hub reads, for whoever looks after the Sheet.",L.datamodel]];
 O.toolkit=()=>{const t=$("#toolkit");if(t)t.innerHTML=TK.map(([n,d,u])=>u?`<a class="tk" href="${esc(u)}"${/^https?:/.test(u)?' target="_blank" rel="noopener"':""}><strong>${esc(n)}</strong><span>${esc(d)}</span></a>`:`<div class="tk soon"><strong>${esc(n)}</strong><span>${esc(d)}</span><em>${O.live?"Coming soon":"Staff version only"}</em></div>`).join("")};
@@ -1116,7 +1158,21 @@ async function makeDoc(title,el,msg){if(!OPS.live||!OPS.mcp){msg.textContent="Go
 $("#pdoc").addEventListener("click",async e=>{if(!proposalReady())return;e.target.disabled=true;const u=await makeDoc(`Coburg FC proposal – ${PS.out.name} – ${PS.pkg} ${SEASON}`,$("#doc"),$("#pmsg"));if(u)await saveProp(u==="ok"?"":u);e.target.disabled=false});
 $("#rdoc").addEventListener("click",async e=>{e.target.disabled=true;await makeDoc(RS.title||"Coburg FC report",$("#rdocv"),$("#rmsg"));e.target.disabled=false});
 
-OPS.hub={load,refresh,tasks,nameOf,P_,openP,close:closeP,get S(){return S},
+function boardData(){const P=S.Partners,tgt=num(S.set[`revenue_target_${SEASON}`]||S.set.revenue_target_2027)||1,sum=(f,k)=>P.filter(f).reduce((a,p)=>a+num(p[k]),0);
+ const open=P.filter(p=>OPEN.includes(p.renewal_stage)||p.renewal_stage==="At risk").sort((a,b)=>num(b.value_2026)-num(a.value_2026));
+ const XO=S.Prospects.filter(x=>!["Won","Lost","Not now"].includes(x.stage)),XS=["Identified","Approached","Meeting booked","Proposal sent","Negotiating"];
+ const DP=S.Deliverables.filter(d=>String(d.season)===PREV),dDone=DP.filter(d=>d.status==="Done").length,dMiss=DP.filter(d=>d.status==="Missed").length;
+ const od=S.Invoices.filter(v=>v._eff==="Overdue"),n90=S.Invoices.filter(v=>v.status!=="Paid"&&days(v.due)>=0&&days(v.due)<=90);
+ const thr=num(S.set.board_approval_over)||30000,PA=(S.Proposals||[]).filter(r=>r.status==="Awaiting approval");
+ return{SEASON,PREV,tgt,sec:sum(p=>p.renewal_stage==="Renewed","value_2027_target"),secN:P.filter(p=>p.renewal_stage==="Renewed").length,
+  pipe:sum(p=>OPEN.includes(p.renewal_stage),"value_2027_target"),risk:sum(p=>p.renewal_stage==="At risk","value_2026"),riskN:P.filter(p=>p.renewal_stage==="At risk").length,
+  lost:sum(p=>p.renewal_stage==="Lost","value_2026"),v26:sum(()=>true,"value_2026"),
+  open:open.map(p=>({name:p.partner,tier:p.tier,stage:p.renewal_stage,v26:num(p.value_2026),v27:num(p.value_2027_target)||num(p.value_2026),h:p._h,why:why(p)})),
+  xN:XO.length,xV:XO.reduce((a,x)=>a+num(x.est_value),0),xStages:XS.map(st=>{const L=XO.filter(x=>x.stage===st);return[st,L.length,L.reduce((a,x)=>a+num(x.est_value),0)]}).filter(x=>x[1]),
+  won:S.Prospects.filter(x=>x.stage==="Won").length,ntgt:num(S.set.new_partner_target)||10,
+  dDone,dMiss,odN:od.length,odV:od.reduce((a,v)=>a+v._inc,0),n90V:n90.reduce((a,v)=>a+v._inc,0),
+  thr,approvals:PA.map(r=>({name:r.partner_name,pkg:r.package,v:num(r.total_per_season_ex_gst),term:num(r.term_years)||1,who:r.approval||"GM"}))}}
+OPS.hub={load,refresh,tasks,nameOf,P_,openP,close:closeP,board:boardData,get S(){return S},
  value:id=>{const p=P_(id);if(p)return num(p.value_2027_target)||num(p.value_2026);const x=S.Prospects.find(o=>o.id===id);return x?num(x.est_value):0}};
 
 }
@@ -1411,7 +1467,11 @@ document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target;
 $("#drawer").addEventListener("click",e=>{if(e.target.id==="drawer")closeD()});
 $("#erprint").addEventListener("click",()=>print());
 $("#ercopy").addEventListener("click",()=>copy($("#rdoc").innerText,"Report text copied."));
-OPS.ev={load,route,render,weekItems,emet,E_,openEvent,close:closeD,get S(){return S}};
+function boardData(){const se=String(S.EventSettings.season||"2027"),ev=S.Events.filter(e=>e.status!=="Cancelled"&&(e.date.startsWith(se)||days(e.date)>=0));
+ const yr=S.VenueHire.filter(h=>h.date.startsWith(se));let net=0;for(const e of ev)net+=emet(e).net;
+ return{se,evN:ev.length,net,netT:num(S.EventSettings.events_net_target_2027),hire:yr.reduce((x,h)=>x+hireRev(h),0),hireQ:yr.filter(h=>["Enquiry","Quoted"].includes(h.status)).reduce((x,h)=>x+num(h.quote_ex_gst),0),hireT:num(S.EventSettings.facility_hire_target_2027),
+  next:ev.filter(e=>days(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1).slice(0,4).map(e=>({name:e.event,date:e.date,status:e.status}))}}
+OPS.ev={load,route,render,weekItems,emet,E_,openEvent,close:closeD,board:boardData,get S(){return S}};
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").dataset.hid)closeD()});
 
@@ -1730,7 +1790,7 @@ document.addEventListener("change",e=>{const id=e.target.id;if(id==="mrt"||id===
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").dataset.mid)closeM()});
 $("#drawer").addEventListener("click",e=>{if(e.target.id==="drawer"&&$("#drawer").dataset.mid)closeM()});
 function refresh(){const v=OPS.view();if(["members","mrenew","mlapsed","mlist","tickets","mimport"].includes(v))render(v);else if(v==="home")OPS.home()}
-OPS.mem={load,route:h=>render(h),weekItems,close:closeM,get S(){return S}};
+OPS.mem={load,route:h=>render(h),weekItems,close:closeM,board:()=>({...stats(),TGT,SE,PR,empty:!S.Members||!S.Members.length}),get S(){return S}};
 }
 </script>
 <script>OPS.start()</script>
