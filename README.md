@@ -6,6 +6,8 @@ A working demo of an operations hub for Coburg Football Club, in one page:
 - **Income overview:** every commercial stream against its target, and the biggest open amounts to chase.
 - **Sponsors:** renewals, new-business prospects, partners, deliverables by round, invoice schedule, sellable inventory, and a proposal builder that sets up the season when a deal is signed.
 - **Events:** a club calendar (fixture, functions, room hire, sponsor deadlines, public holidays) with clash checks, event checklists, run sheets, budgets and guest lists, partner hospitality, Parkview Room hire quotes, and suppliers.
+- **Player sponsorship:** packages, who has a sponsor, sales and what was promised.
+- **Merchandise and bar:** takings per home game, spend per person, and stock.
 - **Football:** the week at a glance, players and their paperwork, availability, training, a plan for every game, staff checks and gear.
 - **Women's side:** a proposed roadmap, a register of interest, and costs against funding.
 - **Reports:** a one-page board summary (revenue vs target, renewals, pipeline, cash, members, events and room hire; prints to one A4 page), partner season reports, a commercial summary, post-event reports and an events and hire summary.
@@ -20,7 +22,7 @@ All players, partners, contacts, amounts and dates are made up, except the Club 
 
 - `src/data.json`: every tab of the shared spreadsheet (sample data)
 - `src/hub.html`, `src/portal.html`: the two pages
-- `src/areas/`: departments kept in their own files (football and the women's side so far). To add one: create its `.html`, `.css` and `.js`, list it in `AREAS` in `src/build.py`, then add it to `NAV` and `DEPTS` in `src/hub.html`
+- `src/areas/`: departments kept in their own files (football, the women's side, and player sponsorship with merchandise and bar). To add one: create its `.html`, `.css` and `.js`, list it in `AREAS` in `src/build.py`, then add it to `NAV` and `DEPTS` in `src/hub.html`
 - `python3 src/build.py`: rebuilds `index.html`, `portal/index.html` and `events/index.html`
 - Data model: [docs/data-model.md](docs/data-model.md)
 

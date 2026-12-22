@@ -257,14 +257,14 @@ Admin and logistics only. **Never store medical details, bank details, tax file 
 
 ```
 PlayerCheckItems ──(one row per player per form)──▶ PlayerChecks ──▶ Players ◀── GearIssued ──▶ Gear ──▶ Suppliers
-                                                                      └── sponsor_partner_id ──▶ Partners
+                                                                      └── PlayerSponsorships ──▶ Partners
 GameTaskTemplates ──(copied when a plan starts)──▶ GameTasks ─┐
 GameRoles ──▶ GameRoster ──▶ FootballStaff                    ├──▶ a game: Fixtures.round or PracticeMatches.id
 GamePlans ────────────────────────────────────────────────────┘
 Training: also shown on the club calendar
 ```
 
-- Players: `id (PL01…), first_name, last_name, jumper, position, list_status (Primary, Development, Train-on, Left), new_this_season, phone, email, suburb, emergency_contact, emergency_phone, training_status (Full, Modified, Unavailable), status_updated, expected_back, available_note (what they can do, never why), sponsor_partner_id, notes, is_sample, u21 (Yes = 21 or under on 1 January)`
+- Players: `id (PL01…), first_name, last_name, jumper, position, list_status (Primary, Development, Train-on, Left), new_this_season, phone, email, suburb, emergency_contact, emergency_phone, training_status (Full, Modified, Unavailable), status_updated, expected_back, available_note (what they can do, never why), notes, is_sample, u21 (Yes = 21 or under on 1 January)`
 - PlayerCheckItems: `item, applies_to (Everyone, Listed, New), needed_before (Training, Playing, First payment, Media day), due_date, why, is_sample`. A listed player is cleared to play when every `Playing` item is Done.
 - PlayerChecks: `id, player_id, season, item, status (Needed, Sent, Done, Not needed), done_date, is_sample`
 - FootballStaff: `id (FS01…), name, role, engaged_as, phone, email, wwcc_expiry, first_aid_expiry, accreditation, accreditation_expiry, active, notes, is_sample`
@@ -286,3 +286,10 @@ ClubJobs: `id, department, job, when, basis (Rule, Law, Published date, Club goa
 - WomensRoadmap: `id, phase, step, owner, due_date, decision_by, status (To do, Doing, Done), notes`. A proposal, not sample data; dates are not shifted in the demo.
 - WomensInterest: `id, name, interested_as, contact, source, stage (New, Contacted, Keen, Not now), next_action, next_action_date, notes, is_sample`. Adults only. Holds contact details, so it goes in the restricted spreadsheet with the football tabs.
 - WomensFunding: `id, line, type (Cost, Funding), amount, status (Estimate, Asked, Confirmed), notes, is_sample`
+
+## Player sponsorship, takings and merchandise tabs
+
+- PlayerPackages: `id, package, price_ex_gst, max_per_player, inclusions, source, is_sample`
+- PlayerSponsorships: `id, season, player_id, package, partner_id (blank for a person or business that isn't a partner), buyer_name, buyer_email, price_ex_gst, status (Offered, Agreed, Invoiced, Paid, Lost), date (of the last status change), profile_live, jumper_given, thanked (dates each promise was kept), notes, is_sample`. The only record of who sponsors a player. Offers hold a place until they are marked Lost.
+- Takings: `id, season, round (→ Matchday), merch_inc_gst, bar_inc_gst, canteen_inc_gst, stock_cost (ex GST), notes, is_sample`
+- MerchStock: `id, item, size, in_stock, reorder_at, sell_price_inc_gst, unit_cost (ex GST), supplier_id, is_sample`. Playing and training gear is in Gear, not here.

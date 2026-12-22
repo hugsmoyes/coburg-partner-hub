@@ -263,7 +263,7 @@ __AREA_CSS__</style><script>new MutationObserver(()=>{for(const c of document.qu
 <section id="v-home">
 <div class="kpis" id="hm-k"></div>
 <h2>This week</h2>
-<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events, room hire, members, football and the women's side. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
+<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events, room hire, members, merchandise, football and the women's side. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
 <div class="chips" id="hm-f" role="group" aria-label="Show"></div>
 <div class="acts" style="margin-top:4px"><button class="btn btn3" type="button" id="hm-copy">Copy list (for an email or meeting)</button></div>
 <div id="hm"></div>
@@ -287,11 +287,11 @@ __AREA_CSS__</style><script>new MutationObserver(()=>{for(const c of document.qu
 <section id="v-commercial" hidden>
 <div class="kpis" id="cok"></div>
 <h2>Income by stream</h2>
-<p class="note" style="margin-top:0">Every way the club earns commercial income, for the season being sold. Sponsorship and room hire are ex GST; memberships and tickets include GST, so the hub doesn't add them into one total.</p>
+<p class="note" style="margin-top:0">Every way the club earns commercial income, for the season being sold. Sponsorship, player sponsorship and room hire are ex GST; memberships, tickets, merchandise and bar include GST, so the hub doesn't add them into one total.</p>
 <div class="scroll"><table class="stack" id="costreams"></table></div>
 <div class="grid2" style="margin-top:22px">
 <div><h2>Next money moves</h2><p class="note" style="margin-top:0">The biggest open amounts across the commercial side, with the next step for each.</p><div class="list" id="comoves"></div></div>
-<div><h2>Players without a sponsor</h2><p class="note" style="margin-top:0">Listed players still open to sell. Assign a sponsor from the player's page.</p><div class="list" id="coplayers"></div></div>
+<div><h2>Players without a sponsor</h2><p class="note" style="margin-top:0">Listed players still open to sell. Sell them from the Player sponsorship page.</p><div class="list" id="coplayers"></div></div>
 </div>
 </section>
 __AREA_SECTIONS__
@@ -626,9 +626,10 @@ O.evSync=async label=>{const S=O.ev.S,adds=[],patches=[];
    list it in build.py AREAS, add a line here and a card in DEPTS below. */
 const NAV=[["","Home",[["home","This week"],["jobs","Club deadlines"],["map","Club map"]]],
  ["Commercial","Income overview",[["commercial","Income overview"]]],
- ["Commercial","Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"]]],
+ ["Commercial","Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"],["psponsor","Player sponsorship"]]],
  ["Commercial","Events and hire",[["calendar","Calendar"],["events","Events"],["hospitality","Partner hospitality"],["hire","Parkview hire"],["suppliers","Suppliers"]]],
  ["Commercial","Members and tickets",[["members","Overview"],["mrenew","Renewals"],["mlapsed","Win-back"],["mlist","All members"],["tickets","Match day tickets"],["mimport","Import from Intix"]]],
+ ["Commercial","Merchandise and bar",[["takings","Home game takings"],["merch","Merchandise stock"]]],
  ["On field","Football",[["footy","Football week"],["fplayers","Players"],["favail","Availability"],["ftraining","Training"],["fgames","Game plans"],["fstaff","Staff checks"],["fgear","Gear"]]],
  ["On field","Women's side",[["wroad","Roadmap"],["wpeople","People interested"],["wfund","Costs and funding"]]],
  ["Club","Reports",[["board","Board summary"],["reports","Sponsor reports"],["ereports","Events reports"]]]];
@@ -642,11 +643,11 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==
  $("#menuNow").textContent=g[1];menu(false);
  $("#nav2").innerHTML=g[2].map(x=>`<a href="#${x[0]}"${x[0]===nv?' aria-current="page"':""}>${x[1]}</a>`).join("");
  $("#nav2").parentElement.hidden=g[2].length<2;document.querySelector(".sample").hidden=v==="jobs";
- if(v==="home")O.home();else if(v==="map")O.map();else if(v==="jobs")O.jobs();else if(v==="commercial")O.commercial();else if(v==="board")O.board();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v);else if(O.footy.VIEWS.includes(v))O.footy.route(h);else if(O.womens.VIEWS.includes(v))O.womens.route(v)}
+ if(v==="home")O.home();else if(v==="map")O.map();else if(v==="jobs")O.jobs();else if(v==="commercial")O.commercial();else if(v==="board")O.board();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v);else if(O.footy.VIEWS.includes(v))O.footy.route(h);else if(O.womens.VIEWS.includes(v))O.womens.route(v);else if(O.trade.VIEWS.includes(v))O.trade.route(v)}
 function menu(on){$("#nav1").classList.toggle("on",on);$("#menu").setAttribute("aria-expanded",on)}
 document.addEventListener("click",e=>{if(e.target.closest("#menu"))menu(!$("#nav1").classList.contains("on"));else if(e.target.closest("#nav1 a"))menu(false)});
 O.route=route;
-addEventListener("hashchange",()=>{O.hub.close();O.ev.close();O.mem.close();O.footy.close();route();scrollTo(0,0)});
+addEventListener("hashchange",()=>{O.hub.close();O.ev.close();O.mem.close();O.footy.close();O.trade.close();route();scrollTo(0,0)});
 
 /* ---------- Home: one This week list across every department ---------- */
 let hf="All",HL=[];
@@ -657,14 +658,15 @@ O.home=()=>{if(!O.hub||!O.ev||!O.ev.S.Events||!$("#hm"))return;
  const E=O.ev.weekItems().map(x=>({area:"Events",ty:x.ty==="Hire"?"Room hire":x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
  const MB=O.mem?O.mem.weekItems().map(x=>({area:"Members",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0})):[];
  const FB=O.footy.weekItems().map(x=>({area:"Football",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
+ const TB=O.trade.weekItems().map(x=>({area:x.ty==="Player"?"Sponsors":"Merchandise and bar",ty:x.ty==="Player"?"Player sponsor":x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
  const WB=O.womens.weekItems().map(x=>({area:"Women's side",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
- HL=[...H,...E,...MB,...FB,...WB].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
+ HL=[...H,...E,...MB,...FB,...WB,...TB].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
  const late=HL.filter(x=>x.n<=0).length,wk=HL.filter(x=>x.n>0&&x.n<=7).length;
  const od=O.hub.S.Invoices.filter(v=>v._eff==="Overdue"),next=O.ev.S.Events.find(e=>days(e.date)>=0&&e.status!=="Cancelled");
  $("#hm-k").innerHTML=[[String(late),"overdue or due today",late?"red":""],[String(wk),"due in the next 7 days"],[money(od.reduce((a,v)=>a+v._inc,0)),`overdue sponsor invoices (${od.length})`,od.length?"red":""],
   [next?when(days(next.date)):"–",next?"next event: "+next.event:"no events booked"]].map(k=>`<div class="k ${k[2]||""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  const hfOk=(x,f)=>f==="All"||(f==="Approvals"?x.ty==="Approval":x.area===f);
- $("#hm-f").innerHTML=["All","Sponsors","Events","Members","Football","Women's side","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
+ $("#hm-f").innerHTML=["All","Sponsors","Events","Members","Merchandise and bar","Football","Women's side","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
  const F=HL.filter(x=>hfOk(x,hf));
  const G=[["Overdue",x=>x.n<0,"late"],["Today",x=>x.n===0,"late"],["Next 7 days",x=>x.n>0&&x.n<=7],["The week after",x=>x.n>7]];
  $("#hm").innerHTML=G.map(([g,f,c])=>{const L=F.filter(f);if(!L.length)return"";
@@ -683,28 +685,29 @@ O.jobs=()=>{const R=(O.raw.ClubJobs||[]).slice(1).map(x=>({d:x[1],j:x[2],w:x[3],
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cj]");if(b){jf=b.dataset.cj;O.jobs()}});
 
 /* ---------- Income overview: every commercial stream on one page ---------- */
-O.commercial=()=>{const H=O.hub.board(),E=O.ev.board(),M=O.mem.board(),F=O.footy.board(),HS=O.hub.S,ps=parseFloat((HS.Blocks.find(b=>/^player sponsorship/i.test(b.block))||{}).unit_price)||0,pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+O.commercial=()=>{const H=O.hub.board(),E=O.ev.board(),M=O.mem.board(),HS=O.hub.S,PT=O.trade.totals(),TN=O.trade.year(M.SE),TL=O.trade.year(M.PR),pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
  const MD=O.mem.S.Matchday||[],tk=y=>MD.filter(g=>String(g.season)===String(y)).reduce((a,g)=>a+(parseFloat(g.ticket_revenue_inc_gst)||0),0);
  $("#cok").innerHTML=[[pc(H.sec,H.tgt),`of the ${money(H.tgt)} sponsorship target signed`],[money(H.pipe+H.xV),"sponsorship still in play, renewals and new business"],[money(H.odV),`overdue sponsor invoices (${H.odN})`,H.odV?"red":""],[M.empty?"–":`${M.cur.toLocaleString("en-AU")} of ${M.TGT.toLocaleString("en-AU")}`,"members signed"]].map(k=>`<div class="k ${k[2]||""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  const R=[["Sponsorship","renewals",money(H.sec),money(H.pipe+H.risk)+" in renewals",money(H.tgt),pc(H.sec,H.tgt)],["New sponsors","prospects",`${H.won} won`,`${money(H.xV)} across ${H.xN} prospects`,`${H.ntgt} partners`,pc(H.won,H.ntgt)],
   ["Memberships","members",M.empty?"–":money(M.rev),M.empty?"–":`${Math.max(0,M.prev-M.ren).toLocaleString("en-AU")} from ${M.PR} not renewed`,`${M.TGT.toLocaleString("en-AU")} members`,M.empty?"–":pc(M.cur,M.TGT)],
   ["Match day tickets","tickets",money(tk(M.SE)),`${money(tk(M.PR))} in ${M.PR}`,"Not set","–"],["Parkview Room hire","hire",money(E.hire),`${money(E.hireQ)} quoted`,money(E.hireT),pc(E.hire,E.hireT)],
-  ["Events, budgeted net","events",money(E.net),`${E.evN} events`,E.netT?money(E.netT):"Not set",E.netT?pc(E.net,E.netT):"–"],["Player sponsorship","fplayers",`${F.spon} players`,`${money((F.listed-F.spon)*ps)} at ${money(ps)} each`,`${F.listed} players`,pc(F.spon,F.listed)]];
+  ["Events, budgeted net","events",money(E.net),`${E.evN} events`,E.netT?money(E.netT):"Not set",E.netT?pc(E.net,E.netT):"–"],["Player sponsorship","psponsor",money(PT.sold),`${money(PT.open)} if the rest sell at ${money(PT.price)}`,`${PT.listed} players`,pc(PT.cov,PT.listed)],
+  ["Merchandise","takings",money(TN.merch),`${money(TL.merch)} in ${M.PR}`,"Not set","–"],["Bar and canteen","takings",money(TN.bar+TN.food),`${money(TL.bar+TL.food)} in ${M.PR}`,"Not set","–"]];
  $("#costreams").innerHTML=`<thead><tr><th>Stream</th><th>Secured</th><th>Still open</th><th>Target</th><th>Progress</th></tr></thead><tbody>${R.map(x=>`<tr><td><a href="#${x[1]}" style="color:inherit"><strong>${x[0]}</strong></a></td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]==="–"?"–":`<div class="prog" style="margin:0"><div class="mini"><i style="width:${Math.min(100,parseInt(x[5]))}%"></i></div>${x[5]}</div>`}</td></tr>`).join("")}</tbody>`;
  const noGo=String(HS.set.blocked_industries||"").toLowerCase().split(",").map(s=>s.trim()).filter(Boolean),V=[];for(const p of HS.Partners)if(!["Renewed","Lost"].includes(p.renewal_stage))V.push({v:O.hub.value(p.id),k:"data-id",id:p.id,t:p.partner,s:p.renewal_stage,a:p.next_action,d:p.next_action_date});
  for(const x of HS.Prospects)if(!["Won","Lost","Not now"].includes(x.stage)&&!noGo.some(b=>String(x.industry).toLowerCase().includes(b)))V.push({v:O.hub.value(x.id),k:"data-x",id:x.id,t:x.business,s:"New business, "+String(x.stage).toLowerCase(),a:x.next_action,d:x.next_action_date});
  for(const i of HS.Invoices)if(i._eff==="Overdue")V.push({v:i._inc,k:"data-id",id:i.partner_id,t:O.hub.nameOf(i.partner_id),s:"Invoice overdue",a:"Chase payment",d:i.due});
  $("#comoves").innerHTML=V.sort((a,b)=>b.v-a.v).slice(0,10).map(x=>`<div class="task"><span class="tx"><button type="button" class="lnk" ${x.k}="${esc(x.id)}"><strong>${esc(x.t)}</strong></button><div class="note" style="margin:0">${esc(x.s)}${x.a?` · ${esc(x.a)}`:""}</div></span><span class="when ${days(x.d)<0?"over":""}"><b style="color:var(--ink)">${money(x.v)}</b><br>${x.d?(days(x.d)<0?"overdue":esc(fmt(x.d))):"no date"}</span></div>`).join("")||`<p class="note" style="padding:10px 12px;margin:0">Nothing open.</p>`;
- const P=(O.footy.S.Players||[]).filter(p=>/primary|development/i.test(p.list_status)&&!p.sponsor_partner_id),n=8;
- $("#coplayers").innerHTML=P.slice(0,n).map(p=>`<div class="task"><span class="tx"><button type="button" class="lnk" data-fp="${esc(p.id)}"><strong>${esc(p.first_name+" "+p.last_name)}</strong></button><div class="note" style="margin:0">${p.jumper?`No. ${esc(p.jumper)} · `:""}${esc(p.position)}</div></span></div>`).join("")+(P.length>n?`<div class="task"><a href="#fplayers" class="tx" style="color:inherit">and ${P.length-n} more in Players</a></div>`:"")||`<p class="note" style="padding:10px 12px;margin:0">Every listed player has a sponsor.</p>`};
+ const P=(O.footy.S.Players||[]).filter(p=>/primary|development/i.test(p.list_status)&&!O.trade.has(p.id)),n=8;
+ $("#coplayers").innerHTML=P.slice(0,n).map(p=>`<div class="task"><span class="tx"><button type="button" class="lnk" data-psell="${esc(p.id)}"><strong>${esc(p.first_name+" "+p.last_name)}</strong></button><div class="note" style="margin:0">${p.jumper?`No. ${esc(p.jumper)} · `:""}${esc(p.position)}</div></span></div>`).join("")+(P.length>n?`<div class="task"><a href="#psponsor" class="tx" style="color:inherit">and ${P.length-n} more</a></div>`:"")||`<p class="note" style="padding:10px 12px;margin:0">Every listed player has a sponsor.</p>`};
 
 /* ---------- Club map: every department, what's built, what's next ---------- */
 // [group, department, status (live, part, or the proposed build order), what it looks after, what the hub does now, what comes next]
 const DEPTS=[
- ["Commercial","Sponsors","live","Partners, renewals, new business and delivering what was promised.","Renewals, prospects, deliverables, invoices, proposals and the sponsor portal.","Build 1: player sponsorship as its own product, and proof of delivery collected as it happens."],
+ ["Commercial","Sponsors","live","Partners, renewals, new business and delivering what was promised.","Renewals, prospects, deliverables, invoices, proposals, player sponsorship and the sponsor portal.","Build 1: proof of delivery collected as it happens."],
  ["Commercial","Events and hire","live","Functions, hospitality and Parkview Room hire.","Calendar with clash checks, checklists, run sheets, budgets, quotes and suppliers.","Build 1: repeat bookers and a profit figure for every event."],
  ["Commercial","Members and tickets","live","Members, renewals, crowds and gate income.","Renewals, win-back, weekly numbers against target and imports from Intix.","Build 1: member and sponsor offers that bring people to games."],
- ["Commercial","Merchandise, bar and canteen","1","Stock, sales and match day takings.","","Build 1: takings per home game and stock levels, added to the income overview."],
+ ["Commercial","Merchandise and bar","live","Merchandise, bar and canteen stock and takings.","Takings per home game, spend per person, merchandise stock and reorders.","Import till totals instead of typing them, once we see the club's Square export."],
  ["On field","Football operations","live","Players, coaches, medical, training and game preparation.","Paperwork, availability, training, game plans, staff checks and gear.","Football budget and pre-season trial tracking."],
  ["On field","Performance analysis","tool","Match review, opposition, scouting and player ratings.","","A separate Coburg analysis tool, opened from the hub."],
  ["On field","Match day","part","Running the ground on game day: gates, volunteers, safety, broadcast and hospitality.","Football game plans, hospitality run sheets, crowd and ticket numbers.","Build 2: one whole-ground run sheet, a safety checklist and an incident log."],
@@ -717,7 +720,7 @@ const DEPTS=[
  ["Club","Governance and compliance","8","Board, policies, insurance, licences and risk.","One-page board summary.","Build 8: board actions, a register of licence and insurance renewals, a risk list."]];
 const LINKS=[["The fixture","Game plans, hospitality, room hire clashes, sponsor deliverables, ticket numbers"],
  ["Training sessions","The club calendar, next to events and room hire"],
- ["A sponsor","Player sponsorships, gear and event suppliers, hospitality guest lists, invoices"],
+ ["A sponsor","Player sponsorship sales, gear and event suppliers, hospitality guest lists, invoices"],
  ["A supplier","Event budgets and football gear reorders, with club partners marked"],
  ["Anything with a due date","The This week list on Home, for every department"],
  ["Every department's totals","The one-page board summary"]];
@@ -777,7 +780,7 @@ O.partnerEvents=id=>{const S=O.ev&&O.ev.S;if(!S||!S.RSVPs)return"";
 function setSrc(state,txt){$("#dot").style.background=state===true?"#5fd08e":state==="wait"?"#c9d3e6":"#f0b45a";$("#srcTxt").textContent=txt;
  $("#mode").textContent=O.live?" Live: changes save to the Google Sheet.":" Demo: click anything; changes reset when you reload."}
 O.load=(raw,live)=>{O.live=live;O.raw=raw;for(const k in O.HDR)delete O.HDR[k];for(const t in raw)O.HDR[t]=(raw[t][0]||[]).map(x=>String(x).trim());
- O.hub.load(raw);O.ev.load();O.mem.load();O.footy.load();O.womens.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
+ O.hub.load(raw);O.trade.load();O.ev.load();O.mem.load();O.footy.load();O.womens.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
 const snapRaw=()=>shift(JSON.parse($("#snap").textContent));
 O.fetchLive=async()=>{if(!O.mcp)return;setSrc("wait","Reading the sheet…");const tabs=Object.keys(JSON.parse($("#snap").textContent));
  try{const res=await Promise.all(tabs.map(t=>call("get_values",{range:`${t}!A1:AD5000`}).catch(e=>{if(["Partners","Deliverables","Events"].includes(t))throw e;return{values:[]}})));
@@ -959,7 +962,7 @@ function openP(id){const p=P_(id);if(!p)return;
  <div class="acts">${p._needsSetup?`<button class="btn" type="button" data-act="setup" data-k="${esc(p.id)}">Set up ${SEASON} season</button>`:""}<button class="btn btn3" type="button" data-act="report" data-k="${esc(p.id)}">${PREV} season report</button><button class="btn btn3" type="button" data-act="propfor" data-k="${esc(p.id)}">Build proposal</button></div></div>
  ${contactsBox(p)}
  ${emailBox(p)}
- ${OPS.partnerEvents(id)+OPS.footy.partnerBox(id)}
+ ${OPS.partnerEvents(id)+OPS.trade.partnerBox(id)}
  <form class="box" id="fs"><h4>Update renewal</h4>
  <label>Stage<select id="st">${STAGES.map(s=>`<option ${s===p.renewal_stage?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
  <label>Next action<input id="na" value="${esc(p.next_action)}"></label>
