@@ -263,7 +263,7 @@ __AREA_CSS__</style><script>new MutationObserver(()=>{for(const c of document.qu
 <section id="v-home">
 <div class="kpis" id="hm-k"></div>
 <h2>This week</h2>
-<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events, room hire, members and football. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
+<p class="note" style="margin-top:0">Everything due in the next 14 days across sponsors, events, room hire, members, football and the women's side. Overdue first, then by date, biggest sponsor first within a day. Tick things off here.</p>
 <div class="chips" id="hm-f" role="group" aria-label="Show"></div>
 <div class="acts" style="margin-top:4px"><button class="btn btn3" type="button" id="hm-copy">Copy list (for an email or meeting)</button></div>
 <div id="hm"></div>
@@ -582,14 +582,14 @@ O.errText=e=>{const c=e&&e.code;return c==="needs_reauth"?"Google Sheets needs r
 /* demo data: move every sample date forward by whole weeks so the demo always looks current.
    The Calendar tab holds real dates (public holidays, AFL dates), so it stays put. */
 function shift(raw){const sh=Math.floor(Math.round((today-pd(O.ANCHOR))/864e5)/7)*7;if(sh<=0)return raw;
- for(const tab in raw){if(["Settings","Calendar","ClubJobs"].includes(tab))continue;for(const r of raw[tab].slice(1))for(let i=0;i<r.length;i++)if(typeof r[i]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[i])){const d=pd(r[i]);d.setDate(d.getDate()+sh);r[i]=iso(d)}}
+ for(const tab in raw){if(["Settings","Calendar","ClubJobs","WomensRoadmap"].includes(tab))continue;for(const r of raw[tab].slice(1))for(let i=0;i<r.length;i++)if(typeof r[i]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[i])){const d=pd(r[i]);d.setDate(d.getDate()+sh);r[i]=iso(d)}}
  return raw}
 
 /* ---------- the Google Sheet ---------- */
 const colL=n=>{let s="";while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 const val=p=>{if(typeof p==="string"){try{p=JSON.parse(p)}catch{}}return p};
 // football tabs hold players' contact details, so they can live in their own Sheet shared with fewer people (config: footballSheet)
-const sheetFor=range=>CFG.footballSheet&&O.footy.TABS.includes(String(range).split("!")[0])?CFG.footballSheet:O.SHEET;
+const sheetFor=range=>CFG.footballSheet&&[...O.footy.TABS,"WomensInterest"].includes(String(range).split("!")[0])?CFG.footballSheet:O.SHEET;
 const call=async(tool,args)=>val((await O.mcp.callTool(O.SV,tool,{spreadsheetId:sheetFor(args.range),...args})).payload);
 O.sheet={
  // find the row by id at write time, so sorting or deleting rows in the Sheet can't make the hub overwrite the wrong one
@@ -630,6 +630,7 @@ const NAV=[["","Home",[["home","This week"],["jobs","Club deadlines"],["map","Cl
  ["Commercial","Events and hire",[["calendar","Calendar"],["events","Events"],["hospitality","Partner hospitality"],["hire","Parkview hire"],["suppliers","Suppliers"]]],
  ["Commercial","Members and tickets",[["members","Overview"],["mrenew","Renewals"],["mlapsed","Win-back"],["mlist","All members"],["tickets","Match day tickets"],["mimport","Import from Intix"]]],
  ["On field","Football",[["footy","Football week"],["fplayers","Players"],["favail","Availability"],["ftraining","Training"],["fgames","Game plans"],["fstaff","Staff checks"],["fgear","Gear"]]],
+ ["On field","Women's side",[["wroad","Roadmap"],["wpeople","People interested"],["wfund","Costs and funding"]]],
  ["Club","Reports",[["board","Board summary"],["reports","Sponsor reports"],["ereports","Events reports"]]]];
 const EVV=["calendar","events","event","hospitality","hire","suppliers","ereports"],MEMV=["members","mrenew","mlapsed","mlist","tickets","mimport"];
 let cur="home";O.view=()=>cur;
@@ -641,7 +642,7 @@ function route(){let h=decodeURIComponent(location.hash.slice(1))||"home";if(h==
  $("#menuNow").textContent=g[1];menu(false);
  $("#nav2").innerHTML=g[2].map(x=>`<a href="#${x[0]}"${x[0]===nv?' aria-current="page"':""}>${x[1]}</a>`).join("");
  $("#nav2").parentElement.hidden=g[2].length<2;document.querySelector(".sample").hidden=v==="jobs";
- if(v==="home")O.home();else if(v==="map")O.map();else if(v==="jobs")O.jobs();else if(v==="commercial")O.commercial();else if(v==="board")O.board();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v);else if(O.footy.VIEWS.includes(v))O.footy.route(h)}
+ if(v==="home")O.home();else if(v==="map")O.map();else if(v==="jobs")O.jobs();else if(v==="commercial")O.commercial();else if(v==="board")O.board();else if(EVV.includes(v))O.ev.route(h);else if(MEMV.includes(v))O.mem.route(v);else if(O.footy.VIEWS.includes(v))O.footy.route(h);else if(O.womens.VIEWS.includes(v))O.womens.route(v)}
 function menu(on){$("#nav1").classList.toggle("on",on);$("#menu").setAttribute("aria-expanded",on)}
 document.addEventListener("click",e=>{if(e.target.closest("#menu"))menu(!$("#nav1").classList.contains("on"));else if(e.target.closest("#nav1 a"))menu(false)});
 O.route=route;
@@ -656,17 +657,18 @@ O.home=()=>{if(!O.hub||!O.ev||!O.ev.S.Events||!$("#hm"))return;
  const E=O.ev.weekItems().map(x=>({area:"Events",ty:x.ty==="Hire"?"Room hire":x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
  const MB=O.mem?O.mem.weekItems().map(x=>({area:"Members",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0})):[];
  const FB=O.footy.weekItems().map(x=>({area:"Football",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
- HL=[...H,...E,...MB,...FB].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
+ const WB=O.womens.weekItems().map(x=>({area:"Women's side",ty:x.ty,n:x.n,d:x.date,html:x.text,sub:x.sub,plain:x.plain,act:x.act,v:0}));
+ HL=[...H,...E,...MB,...FB,...WB].sort((a,b)=>(a.n-b.n)||(b.v-a.v));
  const late=HL.filter(x=>x.n<=0).length,wk=HL.filter(x=>x.n>0&&x.n<=7).length;
  const od=O.hub.S.Invoices.filter(v=>v._eff==="Overdue"),next=O.ev.S.Events.find(e=>days(e.date)>=0&&e.status!=="Cancelled");
  $("#hm-k").innerHTML=[[String(late),"overdue or due today",late?"red":""],[String(wk),"due in the next 7 days"],[money(od.reduce((a,v)=>a+v._inc,0)),`overdue sponsor invoices (${od.length})`,od.length?"red":""],
   [next?when(days(next.date)):"–",next?"next event: "+next.event:"no events booked"]].map(k=>`<div class="k ${k[2]||""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("");
  const hfOk=(x,f)=>f==="All"||(f==="Approvals"?x.ty==="Approval":x.area===f);
- $("#hm-f").innerHTML=["All","Sponsors","Events","Members","Football","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
+ $("#hm-f").innerHTML=["All","Sponsors","Events","Members","Football","Women's side","Approvals"].map(f=>`<button type="button" data-hf="${f}" aria-pressed="${hf===f}">${f==="All"?"Everything":f==="Approvals"?"Needs GM approval":f} · ${HL.filter(x=>hfOk(x,f)).length}</button>`).join("");
  const F=HL.filter(x=>hfOk(x,hf));
  const G=[["Overdue",x=>x.n<0,"late"],["Today",x=>x.n===0,"late"],["Next 7 days",x=>x.n>0&&x.n<=7],["The week after",x=>x.n>7]];
  $("#hm").innerHTML=G.map(([g,f,c])=>{const L=F.filter(f);if(!L.length)return"";
-  return `<div class="wk-g"><h3 class="${c||""}">${g} · ${L.length}</h3><div class="list">${L.map(x=>`<div class="task"><span class="ty ${esc(x.ty.split(/[- ]/)[0])}">${esc(x.ty)}</span><div class="tx">${x.html}<div class="note" style="margin:0">${x.sub}</div></div><span class="when ${x.n<0?"over":""}">${x.n<0?when(x.n):esc(fmt(x.d))}</span><span class="ac">${x.act}</span></div>`).join("")}</div></div>`}).join("")
+  return `<div class="wk-g"><h3 class="${c||""}">${g} · ${L.length}</h3><div class="list">${L.map(x=>`<div class="task"><span class="ty ${esc(x.ty.split(/[- ']/)[0])}">${esc(x.ty)}</span><div class="tx">${x.html}<div class="note" style="margin:0">${x.sub}</div></div><span class="when ${x.n<0?"over":""}">${x.n<0?when(x.n):esc(fmt(x.d))}</span><span class="ac">${x.act}</span></div>`).join("")}</div></div>`}).join("")
   ||`<p class="note">Nothing due in the next 14 days.</p>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hf]");if(b){hf=b.dataset.hf;O.home();return}
  if(e.target.closest("#hm-copy")){const F=HL.filter(x=>hf==="All"||(hf==="Approvals"?x.ty==="Approval":x.area===hf));
@@ -706,11 +708,11 @@ const DEPTS=[
  ["On field","Football operations","live","Players, coaches, medical, training and game preparation.","Paperwork, availability, training, game plans, staff checks and gear.","Football budget and pre-season trial tracking."],
  ["On field","Performance analysis","tool","Match review, opposition, scouting and player ratings.","","A separate Coburg analysis tool, opened from the hub."],
  ["On field","Match day","part","Running the ground on game day: gates, volunteers, safety, broadcast and hospitality.","Football game plans, hospitality run sheets, crowd and ticket numbers.","Build 2: one whole-ground run sheet, a safety checklist and an incident log."],
- ["On field","Women's side and pathways","6","A future women's side, juniors and local clubs.","","Build 6: a roadmap, a contact list, clinics and grant deadlines."],
+ ["On field","Women's side","live","Working towards a women's side: a focus for 2027.","A proposed roadmap, a register of interest, and costs against funding.","The AFL's entry criteria, then real quotes in place of the placeholder amounts."],
  ["Club","People and volunteers","3","Staff, volunteers, rosters and checks.","Checks for people around the team.","Build 3: a volunteer register, rosters, inductions and check expiry for the whole club."],
  ["Club","Facilities and ground","4","The oval, change rooms, function room, equipment and council.","Room clashes on the club calendar.","Build 4: one booking calendar, a maintenance log, keys and access, council contacts."],
  ["Club","Finance and purchasing","5","Budgets, approvals, bills and cash.","Sponsor invoices, event budgets and approval steps.","Build 5: a budget per department, purchase requests with approval, one cash view."],
- ["Club","Community programs","6","Schools, clinics, multicultural and charity partnerships.","","Build 6: program calendar, people reached, and evidence for grants and sponsors."],
+ ["Club","Community programs","6","Schools, clinics, juniors, multicultural and charity partnerships.","","Build 6: program calendar, people reached, and evidence for grants and sponsors."],
  ["Club","Media and content","7","Website, social, email and broadcast.","Digital posts promised to sponsors, by round.","Build 7: one content calendar covering football, sponsors, events and members."],
  ["Club","Governance and compliance","8","Board, policies, insurance, licences and risk.","One-page board summary.","Build 8: board actions, a register of licence and insurance renewals, a risk list."]];
 const LINKS=[["The fixture","Game plans, hospitality, room hire clashes, sponsor deliverables, ticket numbers"],
@@ -775,7 +777,7 @@ O.partnerEvents=id=>{const S=O.ev&&O.ev.S;if(!S||!S.RSVPs)return"";
 function setSrc(state,txt){$("#dot").style.background=state===true?"#5fd08e":state==="wait"?"#c9d3e6":"#f0b45a";$("#srcTxt").textContent=txt;
  $("#mode").textContent=O.live?" Live: changes save to the Google Sheet.":" Demo: click anything; changes reset when you reload."}
 O.load=(raw,live)=>{O.live=live;O.raw=raw;for(const k in O.HDR)delete O.HDR[k];for(const t in raw)O.HDR[t]=(raw[t][0]||[]).map(x=>String(x).trim());
- O.hub.load(raw);O.ev.load();O.mem.load();O.footy.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
+ O.hub.load(raw);O.ev.load();O.mem.load();O.footy.load();O.womens.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
 const snapRaw=()=>shift(JSON.parse($("#snap").textContent));
 O.fetchLive=async()=>{if(!O.mcp)return;setSrc("wait","Reading the sheet…");const tabs=Object.keys(JSON.parse($("#snap").textContent));
  try{const res=await Promise.all(tabs.map(t=>call("get_values",{range:`${t}!A1:AD5000`}).catch(e=>{if(["Partners","Deliverables","Events"].includes(t))throw e;return{values:[]}})));

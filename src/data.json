@@ -5284,5 +5284,48 @@
   ["GI036", "GR12", "PL27", 1, "2026-11-28", "", "", "SAMPLE"],
   ["GI037", "GR10", "PL28", 1, "2026-12-09", "", "", "SAMPLE"],
   ["GI038", "GR17", "PL28", 1, "2026-12-07", "", "", "SAMPLE"]
+],
+"WomensRoadmap": [
+  ["id", "phase", "step", "owner", "due_date", "decision_by", "status", "notes"],
+  ["WR01", "1. Find out: January to March 2027", "Agree with the GM what success looks like and who leads it", "Hugo Moyes", "2027-01-29", "GM", "To do", ""],
+  ["WR02", "1. Find out: January to March 2027", "Ask the AFL for VFLW entry criteria, timing and licence costs", "GM", "2027-02-12", "AFL", "To do", "No public criteria found. Everything after this depends on the answer"],
+  ["WR03", "1. Find out: January to March 2027", "Review the club's last women's season: what worked, and why it stopped", "Hugo Moyes", "2027-02-26", "", "To do", "Talk to past players and coaches first"],
+  ["WR04", "1. Find out: January to March 2027", "Talk to three clubs that already run a women's side about cost and staffing", "Hugo Moyes", "2027-03-12", "", "To do", ""],
+  ["WR05", "1. Find out: January to March 2027", "Open a register of interest for players, coaches and volunteers", "Digital & media", "2027-03-19", "", "To do", ""],
+  ["WR06", "1. Find out: January to March 2027", "Apply for a Sporting Club Grant if the project fits", "Hugo Moyes", "2027-04-01", "GM", "To do", "Round 2 closes 4pm on 1 April 2027, up to $5,000"],
+  ["WR07", "2. Build support: April to July 2027", "Choose the route: rebuild through a community league, a partnership, or a VFLW bid", "GM", "2027-04-30", "GM and board", "To do", "Decide once the AFL has answered"],
+  ["WR08", "2. Build support: April to July 2027", "Run a women's come-and-try clinic at Coburg City Oval", "Events", "2027-05-22", "", "To do", "Counts interest and gives sponsors something to back"],
+  ["WR09", "2. Build support: April to July 2027", "Check change rooms, oval time and lights can take a second side", "Ground ops", "2027-05-31", "Council", "To do", ""],
+  ["WR10", "2. Build support: April to July 2027", "Take a founding-partner offer to sponsors", "Commercial", "2027-06-30", "GM", "To do", ""],
+  ["WR11", "2. Build support: April to July 2027", "Meet local junior and community clubs about a player pathway", "Hugo Moyes", "2027-07-16", "", "To do", ""],
+  ["WR12", "3. Decide: August and September 2027", "Put a costed plan to the board with real quotes and confirmed funding", "Hugo Moyes", "2027-08-27", "Board", "To do", ""],
+  ["WR13", "3. Decide: August and September 2027", "Lodge the league application or partnership agreement", "GM", "2027-09-30", "Board", "To do", "Date depends on the league"],
+  ["WR14", "4. Get ready: October 2027 onward", "Appoint a head coach and a team manager", "GM", "2027-11-12", "GM", "To do", ""],
+  ["WR15", "4. Get ready: October 2027 onward", "Hold trials and sign players", "Football", "2027-12-10", "", "To do", ""]
+],
+"WomensInterest": [
+  ["id", "name", "interested_as", "contact", "source", "stage", "next_action", "next_action_date", "notes", "is_sample"],
+  ["WI01", "Marlowe Ashgrove", "Player", "marlowe.w@example.com", "Past player", "Keen", "Invite to the clinic", "", "", "SAMPLE"],
+  ["WI02", "Tamsin Wetherell", "Player", "tamsin.w@example.com", "Instagram", "Contacted", "Call back", "2026-12-28", "", "SAMPLE"],
+  ["WI03", "Bryony Calloway", "Player", "bryony.w@example.com", "Friend of the club", "New", "Call to say hello", "2027-01-06", "", "SAMPLE"],
+  ["WI04", "Isolde Hartnell", "Player", "isolde.w@example.com", "Home game", "New", "Call to say hello", "2027-01-08", "", "SAMPLE"],
+  ["WI05", "Greer Lindqvist", "Coach", "greer.w@example.com", "Local league", "Keen", "Coffee with the GM", "2027-01-20", "", "SAMPLE"],
+  ["WI06", "Odette Farraday", "Volunteer", "odette.w@example.com", "Member", "Contacted", "Ask about game days", "2027-01-14", "", "SAMPLE"],
+  ["WI07", "Saskia Penhallow", "Medical", "saskia.w@example.com", "Physio student", "New", "Call to say hello", "2027-01-15", "", "SAMPLE"],
+  ["WI08", "Reservoir Physio Group", "Sponsor or funder", "reservoir.w@example.com", "Current partner", "Contacted", "Share the founding-partner idea", "2027-01-21", "", "SAMPLE"]
+],
+"WomensFunding": [
+  ["id", "line", "type", "amount", "status", "notes", "is_sample"],
+  ["WF01", "Coaches and football staff", "Cost", 30000, "Estimate", "", "SAMPLE"],
+  ["WF02", "Medical and trainers", "Cost", 12000, "Estimate", "", "SAMPLE"],
+  ["WF03", "Jumpers and gear", "Cost", 9000, "Estimate", "", "SAMPLE"],
+  ["WF04", "Ground, lights and gym", "Cost", 8000, "Estimate", "", "SAMPLE"],
+  ["WF05", "League fees and insurance", "Cost", 10000, "Estimate", "Not known until the league answers", "SAMPLE"],
+  ["WF06", "Match day costs", "Cost", 11000, "Estimate", "", "SAMPLE"],
+  ["WF07", "Founding partner", "Funding", 25000, "Asked", "One sponsor whose name sits with the team from its first season", "SAMPLE"],
+  ["WF08", "Player sponsorships (30 at $500)", "Funding", 15000, "Estimate", "", "SAMPLE"],
+  ["WF09", "Sporting Club Grant", "Funding", 5000, "Estimate", "Up to $5,000 a round", "SAMPLE"],
+  ["WF10", "Launch event and clinic", "Funding", 6000, "Estimate", "", "SAMPLE"],
+  ["WF11", "Donor pledge", "Funding", 4000, "Confirmed", "", "SAMPLE"]
 ]
 }

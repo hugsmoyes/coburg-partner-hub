@@ -280,3 +280,9 @@ Training: also shown on the club calendar
 ## Club deadlines
 
 ClubJobs: `id, department, job, when, basis (Rule, Law, Published date, Club goal, Suggested), source, source_url`. Real, public information, not sample data. Dates are not shifted in the demo.
+
+## Women's side tabs
+
+- WomensRoadmap: `id, phase, step, owner, due_date, decision_by, status (To do, Doing, Done), notes`. A proposal, not sample data; dates are not shifted in the demo.
+- WomensInterest: `id, name, interested_as, contact, source, stage (New, Contacted, Keen, Not now), next_action, next_action_date, notes, is_sample`. Adults only. Holds contact details, so it goes in the restricted spreadsheet with the football tabs.
+- WomensFunding: `id, line, type (Cost, Funding), amount, status (Estimate, Asked, Confirmed), notes, is_sample`

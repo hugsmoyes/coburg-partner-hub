@@ -7,7 +7,7 @@
 Sources (all in src/):
   data.json    every tab of the shared spreadsheet, as rows (first row = column names). SAMPLE data.
   hub.html     the Ops Hub page (staff): navigation, Home, club map, sponsors, events, room hire, members, reports
-  areas/       one set of files per department added since: football
+  areas/       one set of files per department added since: football, womens
   portal.html  the Partner Portal page (what a sponsor sees)
   crest.b64    the club crest as a data URI
   favicon.b64  a 64px square crest for the browser tab icon (favicon.png and apple-touch-icon.png sit at the root)
@@ -29,7 +29,7 @@ DEMO = {"sheet": "", "folder": "", "links": {"datamodel": DATA_MODEL}}
 ANCHOR = "2026-12-17"  # the date the sample data was written for; pages move dates on by whole weeks from here
 
 # Departments kept in their own files: src/areas/<name>.html (sections), .css and .js. Add new departments here.
-AREAS = ["football"]
+AREAS = ["football", "womens"]
 
 # What a sponsor may see. Renewal stages are reduced to the four the portal words differently;
 # "At risk", notes, values and next actions never leave the staff side.
