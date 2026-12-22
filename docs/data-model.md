@@ -250,3 +250,33 @@ One row per membership per season. A member counts towards a season when they ha
 
 ### Settings keys used by membership
 `member_target_2027, members_2026_actual, member_note, member_renew_link, ticket_price_adult, ticket_price_concession`
+
+## Football tabs
+
+Admin and logistics only. **Never store medical details, bank details, tax file numbers or dates of birth here.** The hub records that a form is in, what a player can do at training, and when they're expected back. These tabs hold players' contact details, so for real use put them in a separate spreadsheet shared with fewer people, and set `footballSheet` in the live config.
+
+```
+PlayerCheckItems ──(one row per player per form)──▶ PlayerChecks ──▶ Players ◀── GearIssued ──▶ Gear ──▶ Suppliers
+                                                                      └── sponsor_partner_id ──▶ Partners
+GameTaskTemplates ──(copied when a plan starts)──▶ GameTasks ─┐
+GameRoles ──▶ GameRoster ──▶ FootballStaff                    ├──▶ a game: Fixtures.round or PracticeMatches.id
+GamePlans ────────────────────────────────────────────────────┘
+Training: also shown on the club calendar
+```
+
+- Players: `id (PL01…), first_name, last_name, jumper, position, list_status (Primary, Development, Train-on, Left), new_this_season, phone, email, suburb, emergency_contact, emergency_phone, training_status (Full, Modified, Unavailable), status_updated, expected_back, available_note (what they can do, never why), sponsor_partner_id, notes, is_sample, u21 (Yes = 21 or under on 1 January)`
+- PlayerCheckItems: `item, applies_to (Everyone, Listed, New), needed_before (Training, Playing, First payment, Media day), due_date, why, is_sample`. A listed player is cleared to play when every `Playing` item is Done.
+- PlayerChecks: `id, player_id, season, item, status (Needed, Sent, Done, Not needed), done_date, is_sample`
+- FootballStaff: `id (FS01…), name, role, engaged_as, phone, email, wwcc_expiry, first_aid_expiry, accreditation, accreditation_expiry, active, notes, is_sample`
+- GameRoles: `role, needed_home, needed_away, staff_role_match (text used to suggest people), is_sample`
+- PracticeMatches: `id, date, opponent, home_away, venue, notes, is_sample`
+- GameRoster: `id, game, role, staff_id, status (Asked, Confirmed), notes, is_sample`
+- GamePlans: `id, game, first_bounce, arrive, transport, depart, transport_status, food, jumper, opposition_contact, message_note, is_sample`
+- GameTaskTemplates: `home_away (Both, Home, Away), days_before, task, owner, is_sample`; GameTasks: `id, game, task, due_date, owner, status, notes, is_sample`
+- Training: `id, date, start, end, type, venue, lead, status (Planned, Changed, Cancelled, Done), attended, notes, is_sample`
+- Gear: `id, item, category, size, in_stock, reorder_at, unit_cost, supplier_id, notes, is_sample`; GearIssued: `id, gear_id, person_id, qty, issued_date, returned_date, notes, is_sample`
+- Settings: `list_primary_max` (30), `list_development_max` (14): the VFL's 2026 limits for a standalone club
+
+## Club deadlines
+
+ClubJobs: `id, department, job, when, basis (Rule, Law, Published date, Club goal, Suggested), source, source_url`. Real, public information, not sample data. Dates are not shifted in the demo.

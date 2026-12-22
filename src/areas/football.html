@@ -1,0 +1,79 @@
+<section id="v-footy" hidden>
+<div class="kpis" id="fk"></div>
+<div id="fnext"></div>
+<h2 style="margin-top:20px">Training this week</h2>
+<div class="sess" id="fweek"></div>
+<div class="grid2" style="margin-top:20px">
+<div><h2>Not in full training</h2><div class="scroll"><table class="stack" id="fout"></table></div></div>
+<div><h2>Paperwork still owed</h2><div class="list" id="fowe"></div></div>
+</div>
+</section>
+
+<section id="v-fplayers" hidden>
+<div class="kpis" id="fpk"></div>
+<h2>Paperwork</h2>
+<p class="note" style="margin-top:0">What every player needs on file, and by when. The hub records whether a form is in. Medical answers, bank details and tax file numbers never go in here.</p>
+<div class="scroll"><table class="stack" id="fitems"></table></div>
+<h2 style="margin-top:24px">Players</h2>
+<p class="note" style="margin-top:0">List limits and team sheet rules are the VFL's 2026 rules for a standalone club. The 2027 rules aren't published yet.</p>
+<div class="tools"><input id="fpq" type="search" placeholder="Search name, number or suburb" aria-label="Search"><select id="fpf" aria-label="Show"><option value="">Everyone</option><option value="owe">Owes paperwork</option><option value="notready">Listed, can't play yet</option><option value="new">New this season</option><option value="train">Train-on players</option><option value="nospon">Listed, no player sponsor</option></select><select id="fpp" aria-label="Position"><option value="">Every position</option></select></div>
+<details class="box" style="margin:0 0 14px" id="fadd-d"><summary>Add a player</summary>
+<form id="fadd" class="form3" style="margin-top:12px" autocomplete="off">
+<label>First name<input id="fa-f" required></label><label>Last name<input id="fa-l" required></label><label>Position<select id="fa-p"><option>Defender</option><option>Midfielder</option><option>Forward</option><option>Ruck</option></select></label>
+<label>List<select id="fa-s"><option>Primary</option><option>Development</option><option selected>Train-on</option></select></label><label>21 or under on 1 January?<select id="fa-y"><option value="">No</option><option>Yes</option></select></label><label>New this season?<select id="fa-n"><option>Yes</option><option value="">No</option></select></label><label>Mobile<input id="fa-m" inputmode="tel"></label>
+<label>Email<input id="fa-e" type="email"></label><label>Suburb<input id="fa-u"></label>
+<div style="align-self:end;margin-bottom:8px"><button class="btn" type="submit">Add player</button></div>
+<p class="note" id="fa-msg" style="grid-column:1/-1;margin:0">Adding a player also starts their paperwork list.</p>
+</form></details>
+<p class="note" id="fpcount"></p>
+<div class="scroll"><table class="stack" id="fptable"></table></div>
+</section>
+
+<section id="v-favail" hidden>
+<div class="kpis" id="fak"></div>
+<h2>Who can train</h2>
+<p class="note" style="margin-top:0">Medical staff set each player to Full, Modified or Unavailable, with the date they expect them back. Coaches see what a player can do, not why. Don't write injuries or diagnoses here.</p>
+<div class="acts" style="margin-top:0"><button class="btn btn3" type="button" id="facopy">Copy availability (for the coaches)</button></div>
+<div class="tools"><select id="faf" aria-label="Show"><option value="">Everyone</option><option value="out">Not in full training</option><option value="late">Return date passed</option></select></div>
+<div class="scroll"><table class="stack" id="fatable"></table></div>
+</section>
+
+<section id="v-ftraining" hidden>
+<div class="kpis" id="ftk"></div>
+<h2>Next two weeks</h2>
+<p class="note" style="margin-top:0">Each session shows what else is on at the club that day, so parking, rooms and the oval aren't double-booked. Sessions also show on the club calendar.</p>
+<div class="acts" style="margin-top:0"><button class="btn btn3" type="button" id="ftcopy">Copy this week for players</button></div>
+<div class="scroll"><table class="stack" id="ftnext"></table></div>
+<details class="box" style="margin:14px 0" id="ftadd-d"><summary>Add a session</summary>
+<form id="ftadd" class="form3" style="margin-top:12px" autocomplete="off">
+<label>Date<input id="ft-d" type="date" required></label><label>Start<input id="ft-s" value="6:00pm" required></label><label>Finish<input id="ft-e" value="8:00pm" required></label>
+<label>Type<select id="ft-t"><option>Main session</option><option>Gym and running</option><option>Recovery</option><option>Match simulation</option><option>Meeting</option></select></label><label>Where<input id="ft-v" value="Coburg City Oval" required></label><label>Who's running it<input id="ft-l" value="Senior coach"></label>
+<div style="align-self:end;margin-bottom:8px"><button class="btn" type="submit">Add session</button></div>
+</form></details>
+<h2 style="margin-top:20px">Attendance</h2>
+<div class="scroll"><table class="stack" id="ftpast"></table></div>
+</section>
+
+<section id="v-fgames" hidden>
+<h2>Games</h2>
+<p class="note" style="margin-top:0">One plan per game: times, travel, food, who's working and every job before and after. Starting a plan copies the home or away checklist.</p>
+<div class="scroll"><table class="stack" id="fgtable"></table></div>
+</section>
+
+<section id="v-fgame" hidden><div id="fgame"></div></section>
+
+<section id="v-fstaff" hidden>
+<div class="kpis" id="fsk"></div>
+<h2>Coaches, medical and volunteers</h2>
+<p class="note" style="margin-top:0">Everyone who works with the team, with the dates their checks run out. Which roles need which check is an assumption until the club confirms it.</p>
+<div class="scroll"><table class="stack" id="fstable"></table></div>
+</section>
+
+<section id="v-fgear" hidden>
+<div class="kpis" id="fgk"></div>
+<div class="grid2">
+<div><h2>Stock</h2><div class="acts" style="margin-top:0"><button class="btn btn3" type="button" id="fgcopy">Copy reorder list</button></div><div class="scroll"><table class="stack" id="fgstock"></table></div></div>
+<div><h2>Hand out gear</h2><form id="fgout" class="box" autocomplete="off"><label>Who<select id="go-p"></select></label><label>Item<select id="go-g"></select></label><label>How many<input id="go-q" type="number" min="1" value="1" inputmode="numeric"></label><button class="btn" type="submit">Hand out</button></form>
+<h2 style="margin-top:20px">Still out</h2><div class="list" id="fgissued"></div></div>
+</div>
+</section>

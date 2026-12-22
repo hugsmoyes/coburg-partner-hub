@@ -1,0 +1,16 @@
+/* ---- Football operations ---- */
+.ty.Paperwork,.ty.Player{background:light-dark(#e6edf9,#1a2a4a)}.ty.Game{background:light-dark(#fde8e8,#3a1820)}.ty.Training{background:light-dark(#e8f5ec,#16301f)}.ty.Staff{background:light-dark(#f1e8fb,#2a1d3d)}.ty.Gear{background:light-dark(#fff3df,#3a2a12)}
+.ci.trn{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.fst{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.fst.Full,.fst.Done,.fst.Confirmed{background:light-dark(#e8f5ec,#16301f);color:var(--ok)}
+.fst.Modified,.fst.Sent,.fst.Asked{background:light-dark(#fff3df,#3a2a12);color:var(--warn)}
+.fst.Unavailable,.fst.Needed{background:light-dark(#fde8e8,#3a1820);color:var(--bad)}
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.sess .box{border-top:4px solid var(--mark)}.sess .box.Cancelled{border-top-color:var(--line);opacity:.75}.sess .box.Changed{border-top-color:var(--warn)}
+.sess strong{display:block;font:700 18px/1.2 "Roboto Condensed";text-transform:uppercase}
+.rost{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}.rost:last-child{border-bottom:0}
+.rost .who{display:flex;flex-wrap:wrap;gap:6px}.rost .who button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:5px 10px;min-height:36px;font-size:14px}
+.rost select{padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:36px;font-size:14px;max-width:100%}
+@media(max-width:600px){.rost{grid-template-columns:minmax(0,1fr) auto}.rost .who{grid-column:1/-1;order:3}}
+.stack .prog{white-space:nowrap}.stack .prog .mini{min-width:48px}#fitems td:last-child{white-space:nowrap}
+@media(max-width:600px){.stack td{overflow-wrap:anywhere}}

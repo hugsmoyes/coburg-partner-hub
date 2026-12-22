@@ -6,14 +6,16 @@
 
 Sources (all in src/):
   data.json    every tab of the shared spreadsheet, as rows (first row = column names). SAMPLE data.
-  hub.html     the Ops Hub page (staff): sponsors, events, room hire, reports
+  hub.html     the Ops Hub page (staff): navigation, Home, club map, sponsors, events, room hire, members, reports
+  areas/       one set of files per department added since: football
   portal.html  the Partner Portal page (what a sponsor sees)
   crest.b64    the club crest as a data URI
   favicon.b64  a 64px square crest for the browser tab icon (favicon.png and apple-touch-icon.png sit at the root)
 
 The demo pages carry the sample data inside them and save nothing. The live version reads the
 Google Sheet named in the config file, which is kept outside this public repo:
-  {"sheet": "<spreadsheet id>", "folder": "<Drive folder id>", "links": {"prospects": "<url>", "templates": "<url>"}}
+  {"sheet": "<spreadsheet id>", "folder": "<Drive folder id>", "links": {"prospects": "<url>", "templates": "<url>"},
+   "footballSheet": "<optional: separate spreadsheet id for the football tabs, shared with fewer people>"}
 Keep the live page private; never publish it on the public site.
 """
 import json
@@ -25,6 +27,9 @@ ROOT = os.path.dirname(SRC)
 DATA_MODEL = "https://github.com/hugsmoyes/coburg-partner-hub/blob/main/docs/data-model.md"
 DEMO = {"sheet": "", "folder": "", "links": {"datamodel": DATA_MODEL}}
 ANCHOR = "2026-12-17"  # the date the sample data was written for; pages move dates on by whole weeks from here
+
+# Departments kept in their own files: src/areas/<name>.html (sections), .css and .js. Add new departments here.
+AREAS = ["football"]
 
 # What a sponsor may see. Renewal stages are reduced to the four the portal words differently;
 # "At risk", notes, values and next actions never leave the staff side.
@@ -79,7 +84,9 @@ def portal_data(data):
 
 
 def hub_page(data, crest, cfg, mode):
-    return (read("hub.html").replace("__MODE__", mode).replace("__CREST__", crest).replace("__FAVICON__", read("favicon.b64").strip())
+    area = lambda ext: "\n".join(read(os.path.join("areas", f"{a}.{ext}")) for a in AREAS)
+    page = read("hub.html").replace("__AREA_CSS__", area("css")).replace("__AREA_SECTIONS__", area("html")).replace("__AREA_SCRIPTS__", area("js"))
+    return (page.replace("__MODE__", mode).replace("__CREST__", crest).replace("__FAVICON__", read("favicon.b64").strip())
             .replace("__CONFIG__", script_json(cfg)).replace("__DATA__", script_json(data)))
 
 
