@@ -4,7 +4,7 @@ A working demo of an operations hub for Coburg Football Club, in one page:
 
 - **Home:** one "This week" list across every department, with one-tap actions; club deadlines from public league, legal and Council sources; and a club map showing every department, what's built and what's next.
 - **Income overview:** every commercial stream against its target, and the biggest open amounts to chase.
-- **Sponsors:** renewals, new-business prospects, partners, deliverables by round, invoice schedule, sellable inventory, and a proposal builder that sets up the season when a deal is signed.
+- **Sponsors:** renewals, new-business prospects, partners, deliverables by round, proof of delivery (a checklist after each round, plus what still has no proof), invoice schedule, sellable inventory, and a proposal builder that sets up the season when a deal is signed.
 - **Events:** a club calendar (fixture, functions, room hire, sponsor deadlines, public holidays) with clash checks, event checklists, run sheets, budgets and guest lists, partner hospitality, Parkview Room hire quotes, and suppliers.
 - **Player sponsorship:** packages, who has a sponsor, sales and what was promised.
 - **Merchandise and bar:** takings per home game, spend per person, and stock.

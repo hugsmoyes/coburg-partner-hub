@@ -64,7 +64,7 @@ Everything promised to a partner in a season.
 | season | e.g. 2027 |
 | due_date | |
 | status | Scheduled, Due, Done, Missed, Not started |
-| proof | legacy: photo / link |
+| proof | legacy: photo / link (not shown to partners) |
 | notes | |
 | is_sample | |
 | proof_url | link to the photo, post or EDM that proves delivery |
@@ -72,6 +72,10 @@ Everything promised to a partner in a season.
 | owner | club team responsible: Commercial, Events, Digital & media, Ground ops |
 | inventory_id | → Inventory.id (counts toward stock sold) |
 | reach | people reached (social, EDM, video), shown in the portal |
+| done_date | the day it was delivered; blank until status is Done |
+| proof_note | short note the partner sees, for things without a photo (e.g. "10 memberships issued by email") |
+
+**Proof of delivery.** A delivered item has proof when it has a `proof_url` or a `proof_note`. Admin and Reporting items don't need any. The round checklist puts each item with its `round`, or with the first round on or after its due date. `notes` stays internal; partners see `done_date`, `proof_url`, `reach` and `proof_note`. Use links, not uploads, until the club has private storage, and check that a partner can open the link.
 
 ### Activity
 Contact log. `partner_id` may also hold a prospect id (`X01`…).

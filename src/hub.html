@@ -184,6 +184,13 @@ td select{padding:6px;border:1px solid var(--line);border-radius:4px;background:
 .ehead .acts{margin:0 0 0 auto}.ehead select{padding:8px;border-radius:4px;min-height:40px;border:0}
 .back{display:inline-block;margin:0 0 10px;color:var(--ink);font-size:14px}
 .chk{width:22px;height:22px;flex:none;accent-color:var(--red);margin:0}
+button.lnk[data-pfedit],button.lnk[data-pfgo].note,#rgap .lnk,#panel .lnk[data-pfgo]{text-decoration:underline}
+.pf-i{padding:12px;border-bottom:1px solid var(--line)}.pf-i:last-child{border-bottom:0}
+.pf-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.pf-h .note{margin:2px 0 0;overflow-wrap:anywhere}
+.pf-f{display:grid;grid-template-columns:150px minmax(180px,1.4fr) 110px minmax(160px,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+.pf-f label{margin:0;font-size:13px;color:var(--mut)}.pf-f input{width:100%;min-height:40px;padding:7px 9px;margin-top:3px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:15px}
+.pf-f .ac{display:flex;gap:6px}.pf-f .sbtn{min-height:40px;white-space:nowrap}
+@media(max-width:900px){.pf-f{grid-template-columns:1fr 1fr}.pf-f .wide{grid-column:1/-1}}
 .task.done .tx{text-decoration:line-through;color:var(--mut)}
 .own{flex:none;font-size:12px;color:var(--mut);width:110px}
 .tot.light{background:var(--card);color:var(--ink);border:1px solid var(--line)}.tot.light span{color:var(--mut)}
@@ -327,10 +334,19 @@ __AREA_SECTIONS__
 </section>
 <section id="v-deliverables" hidden>
 <h2>Partner deliverables</h2>
-<p class="note" style="margin-top:0">Everything we've promised partners, when it's due and who in the club owns it. Add a proof link (photo, post, EDM) when it's done: the end-of-season reports use them.</p>
+<p class="note" style="margin-top:0">Everything we've promised partners, when it's due and who in the club owns it. To record what was delivered with a date, link and reach, use <a href="#proof" style="color:inherit">Proof of delivery</a>.</p>
 <div class="kpis" id="dk"></div>
 <div class="tools"><select id="ds" aria-label="Season"></select><select id="fd" aria-label="Filter by status"><option value="open">Not done yet</option><option value="">All</option><option value="Done">Done</option><option value="Missed">Missed</option></select><select id="fo" aria-label="Filter by owner"><option value="">Every owner</option></select><select id="fdp" aria-label="Filter by partner"><option value="">Every partner</option></select></div>
 <div class="scroll"><table class="stack" id="dtable"></table></div>
+</section>
+
+<section id="v-proof" hidden>
+<h2>Proof of delivery</h2>
+<p class="note" style="margin-top:0">After each round, record what each partner received: the date, a link to the photo, post or email, and how many people it reached. Partners see the date, link, reach and note in their portal and season report.</p>
+<div class="kpis" id="pfk"></div>
+<div class="chips" id="pfv" role="group" aria-label="View"></div>
+<div class="tools" id="pft" style="margin-top:12px"><select id="pfb" aria-label="Round"></select><select id="pfs" aria-label="Season"></select><select id="pfo" aria-label="Owner"><option value="">Every owner</option></select><select id="pfp" aria-label="Partner"></select></div>
+<div id="pfl"></div>
 </section>
 <section id="v-invoices" hidden>
 <div class="kpis" id="ik"></div>
@@ -385,6 +401,7 @@ __AREA_SECTIONS__
 <div class="tools" id="rtools"><select id="rp" aria-label="Partner"></select><select id="rs" aria-label="Season"></select><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" id="rmiss" checked style="width:auto;min-height:0;margin:0"> Include missed items and make-good offer</label></div>
 <div class="acts"><button class="btn" type="button" id="rdoc" data-live hidden>Create Google Doc</button><button class="btn btn2" type="button" id="rprint">Print or save as PDF</button><button class="btn btn3" type="button" id="rcopy">Copy text</button></div>
 <p class="note" id="rmsg" role="status"></p>
+<p class="note" id="rgap"></p>
 <div class="printme"><article class="doc" id="rdocv"></article></div>
 </section>
 
@@ -626,7 +643,7 @@ O.evSync=async label=>{const S=O.ev.S,adds=[],patches=[];
    list it in build.py AREAS, add a line here and a card in DEPTS below. */
 const NAV=[["","Home",[["home","This week"],["jobs","Club deadlines"],["map","Club map"]]],
  ["Commercial","Income overview",[["commercial","Income overview"]]],
- ["Commercial","Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"],["psponsor","Player sponsorship"]]],
+ ["Commercial","Sponsors",[["renewals","Renewals"],["prospects","Prospects"],["partners","Partners"],["deliverables","Deliverables"],["proof","Proof of delivery"],["invoices","Invoices"],["inventory","Inventory"],["proposals","Proposals"],["psponsor","Player sponsorship"]]],
  ["Commercial","Events and hire",[["calendar","Calendar"],["events","Events"],["hospitality","Partner hospitality"],["hire","Parkview hire"],["suppliers","Suppliers"]]],
  ["Commercial","Members and tickets",[["members","Overview"],["mrenew","Renewals"],["mlapsed","Win-back"],["mlist","All members"],["tickets","Match day tickets"],["mimport","Import from Intix"]]],
  ["Commercial","Merchandise and bar",[["takings","Home game takings"],["merch","Merchandise stock"]]],
@@ -704,7 +721,7 @@ O.commercial=()=>{const H=O.hub.board(),E=O.ev.board(),M=O.mem.board(),HS=O.hub.
 /* ---------- Club map: every department, what's built, what's next ---------- */
 // [group, department, status (live, part, or the proposed build order), what it looks after, what the hub does now, what comes next]
 const DEPTS=[
- ["Commercial","Sponsors","live","Partners, renewals, new business and delivering what was promised.","Renewals, prospects, deliverables, invoices, proposals, player sponsorship and the sponsor portal.","Build 1: proof of delivery collected as it happens."],
+ ["Commercial","Sponsors","live","Partners, renewals, new business and delivering what was promised.","Renewals, prospects, deliverables, proof of delivery, invoices, proposals, player sponsorship and the sponsor portal.",""],
  ["Commercial","Events and hire","live","Functions, hospitality and Parkview Room hire.","Calendar with clash checks, checklists, run sheets, budgets, quotes and suppliers.","Build 1: repeat bookers and a profit figure for every event."],
  ["Commercial","Members and tickets","live","Members, renewals, crowds and gate income.","Renewals, win-back, weekly numbers against target and imports from Intix.","Build 1: member and sponsor offers that bring people to games."],
  ["Commercial","Merchandise and bar","live","Merchandise, bar and canteen stock and takings.","Takings per home game, spend per person, merchandise stock and reorders.","Import till totals instead of typing them, once we see the club's Square export."],
@@ -828,6 +845,15 @@ function toObjs(rows){if(!rows||!rows.length)return[];const h=rows[0].map(x=>Str
 const nameOf=id=>{const p=S.Partners.find(x=>x.id===id);if(p)return p.partner;const x=S.Prospects.find(x=>x.id===id);return x?x.business:id};
 const P_=id=>S.Partners.find(x=>x.id===id);
 
+/* ---------- proof of delivery: a link or a short note counts; admin items and the season report itself don't need any ---------- */
+const isUrl=u=>/^https?:\/\//.test(u||"");
+const needsProof=d=>!["Admin","Reporting"].includes(d.category);
+const hasProof=d=>isUrl(d.proof_url)||!!String(d.proof_note||"").trim();
+const noProof=d=>d.status==="Done"&&needsProof(d)&&!hasProof(d);
+const cover=L=>{const D=L.filter(d=>d.status==="Done"&&needsProof(d));return{of:D.length,got:D.filter(hasProof).length}};
+const coverTxt=c=>c.of?`${c.got} of ${c.of} delivered items have proof`:"Nothing delivered yet";
+const statusCh=(d,v)=>({status:v,...(v==="Done"?{done_date:d.done_date||iso(today)}:d.done_date?{done_date:""}:{})});
+
 /* ---------- load + derive ---------- */
 function load(raw){S={};for(const t in TABS){S[t]=raw[t]?toObjs(raw[t]):[];HDR[t]=(raw[t]&&raw[t][0]||[]).map(x=>String(x).trim())}
  S.set={};for(const r of S.Settings)S.set[r.key]=r.value;
@@ -840,7 +866,7 @@ function derive(){
  for(const v of S.Invoices){v._eff=v.status==="Sent"&&days(v.due)<0?"Overdue":v.status==="Scheduled"&&days(v.issued)<=0?"To send":v.status;v._inc=Math.round(num(v.amount_ex_gst)*1.1)}
  const byP={};for(const d of S.Deliverables)(byP[d.partner_id]??=[]).push(d);
  for(const p of S.Partners){const all=byP[p.id]||[];const ds=all.filter(d=>String(d.season)===PREV);const counted=ds.filter(d=>d.status==="Done"||d.status==="Missed");
-  p._dl=ds;p._dlNow=all.filter(d=>String(d.season)===SEASON);p._done=ds.filter(d=>d.status==="Done").length;p._miss=ds.filter(d=>d.status==="Missed").length;p._pct=counted.length?p._done/counted.length:1;
+  p._dl=ds;p._dlNow=all.filter(d=>String(d.season)===SEASON);p._cov=cover(ds);p._covNow=cover(p._dlNow);p._done=ds.filter(d=>d.status==="Done").length;p._miss=ds.filter(d=>d.status==="Missed").length;p._pct=counted.length?p._done/counted.length:1;
   p._inv=S.Invoices.filter(v=>v.partner_id===p.id);p._od=p._inv.filter(v=>v._eff==="Overdue").reduce((a,v)=>a+v._inc,0);
   const since=p.last_contact?-days(p.last_contact):999;p._since=since;
   let h="Good";if(p.renewal_stage==="At risk"||p._pct<.7)h="At risk";else if(p._miss>0||p._od>0||(OPEN.includes(p.renewal_stage)&&since>21))h="Watch";if(p.renewal_stage==="Lost")h="Lost";if(p.renewal_stage==="Renewed"&&p._miss===0&&!p._od)h="Good";p._h=h;
@@ -854,7 +880,7 @@ function derive(){
  for(const i of S.Inventory){i._sold=sold[i.id]||0;i._left=Math.max(0,num(i.capacity)-i._sold)}}
 
 /* ---------- render ---------- */
-function render(){renderWeek();renderRenewals();renderProspects();renderP();renderA();renderD();renderInv();renderInventory();renderProp();renderReport();
+function render(){renderWeek();renderRenewals();renderProspects();renderP();renderA();renderD();renderProof();renderInv();renderInventory();renderProp();renderReport();
  const ft=$("#ft");if(ft.options.length===1)ft.insertAdjacentHTML("beforeend",[...new Set(S.Partners.map(p=>p.tier))].map(t=>`<option>${esc(t)}</option>`).join(""));
  if(open)reopen()}
 const hcls=h=>h==="Good"?"h-good":h==="Watch"?"h-watch":"h-bad";
@@ -871,6 +897,9 @@ function tasks(){const T=[],H=14;
   if(r.status==="Awaiting approval"){const dd=addD(r.date,2);T.push({k:"Approval",n:days(dd),d:dd,title:r.partner_name,sub:`${r.package} proposal, ${money(num(r.total_per_season_ex_gst))} per season for ${r.term_years} yr · needs ${r.approval||"GM"} approval`,owner:"GM",open:`data-id="${esc(pid)}"`,acts:[["Approve",`data-papp="${esc(r.id)}"`,1]]})}
   else if(r.status==="Approved")T.push({k:"Proposal",n:0,d:iso(today),title:r.partner_name,sub:`Approved${r.approved_date?" "+fmt(r.approved_date):""}: send the ${r.package} proposal`,owner:"Commercial",open:`data-id="${esc(pid)}"`,acts:[["Mark sent",`data-psent="${esc(r.id)}"`,1]]})}
  for(const d of S.Deliverables){if(String(d.season)!==SEASON||d.status==="Done"||d.status==="Missed")continue;const n=days(d.due_date);if(n!==null&&n<=H)T.push({k:"Deliverable",n,d:d.due_date,title:nameOf(d.partner_id),sub:d.deliverable+(d.round?" · "+d.round:""),owner:d.owner||"Commercial",open:`data-id="${esc(d.partner_id)}"`,acts:[["Done",`data-act="ddone" data-k="${esc(d.id)}"`,1]]})}
+ for(const d of S.Deliverables)if(String(d.season)===SEASON&&noProof(d)){const dd=addD(d.done_date||d.due_date,7),n=days(dd);if(n!==null&&n<=H)T.push({k:"Proof",n,d:dd,title:nameOf(d.partner_id),sub:`Delivered, no proof saved: ${d.deliverable}`,owner:d.owner||"Commercial",open:`data-id="${esc(d.partner_id)}"`,acts:[["Add proof",`data-pfgo="${SEASON}"`,1]]})}
+ {const G=S.Partners.filter(p=>OPEN.includes(p.renewal_stage)||p.renewal_stage==="At risk").map(p=>p._cov.of-p._cov.got).filter(Boolean),g=G.reduce((a,b)=>a+b,0);
+  if(g)T.push({k:"Proof",n:0,d:iso(today),title:`${PREV} proof to find`,sub:`${g} delivered item${g>1?"s":""} without proof, for ${G.length} partner${G.length>1?"s":""} still deciding on ${SEASON}`,owner:"Commercial",open:`data-pfgo="${PREV}"`,acts:[["Open list",`data-pfgo="${PREV}"`,1]]})}
  for(const v of S.Invoices){const nm=nameOf(v.partner_id),amt=money(v._inc)+" inc GST";
   if(v._eff==="Overdue")T.push({k:"Invoice",n:days(v.due),d:v.due,title:nm,sub:`Overdue: ${v.invoice_no||"invoice"} ${amt} (${v.instalment})`,owner:"Finance",open:`data-id="${esc(v.partner_id)}"`,acts:[["Chased",`data-act="chase" data-k="${esc(v.id)}"`],["Paid",`data-act="vpaid" data-k="${esc(v.id)}"`,1]]});
   else if(v.status==="Scheduled"&&days(v.issued)<=7)T.push({k:"Invoice",n:days(v.issued),d:v.issued,title:nm,sub:`Send invoice ${v.instalment} · ${amt}`,owner:"Finance",open:`data-id="${esc(v.partner_id)}"`,acts:[["Mark sent",`data-act="vsent" data-k="${esc(v.id)}"`,1]]});
@@ -908,7 +937,7 @@ function renderProspects(){const X=S.Prospects,won=X.filter(x=>x.stage==="Won").
 /* Partners table + contact log */
 function renderP(){const q=$("#q").value.toLowerCase(),t=$("#ft").value,h=$("#fh").value;
  const rows=S.Partners.filter(p=>(!q||(p.partner+" "+p.industry+" "+p.relationship_owner).toLowerCase().includes(q))&&(!t||p.tier===t)&&(!h||p._h===h));
- $("#ptable").innerHTML=`<thead><tr><th>Partner</th><th>Tier</th><th class="n">${PREV}</th><th class="n">${SEASON}</th><th>Contract ends</th><th>Stage</th><th>${PREV} delivered</th><th>${SEASON} season</th><th>Health</th></tr></thead><tbody>${rows.map(p=>{const dn=p._dlNow.filter(d=>d.status==="Done").length;return `<tr class="click" data-id="${esc(p.id)}" tabindex="0"><td><strong>${esc(p.partner)}</strong></td><td>${esc(p.tier)}</td><td class="n">${num(p.value_2026)?money(num(p.value_2026)):"–"}</td><td class="n">${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</td><td>${esc(fmtY(p.contract_end))}</td><td>${esc(p.renewal_stage)}</td><td>${p._dl.length?`<div class="mini ${p._pct<.9?"low":""}" title="${p._done} of ${p._dl.length}"><i style="width:${(p._pct*100).toFixed(0)}%"></i></div><span class="note">${p._done}/${p._dl.length}${p._miss?` · ${p._miss} missed`:""}</span>`:"–"}</td><td>${p._dlNow.length?`${dn}/${p._dlNow.length} done`:p._needsSetup?`<span class="over">Not set up</span>`:"–"}${p._od?`<br><span class="over">${money(p._od)} overdue</span>`:""}</td><td>${hbadge(p._h)}</td></tr>`}).join("")}</tbody>`}
+ $("#ptable").innerHTML=`<thead><tr><th>Partner</th><th>Tier</th><th class="n">${PREV}</th><th class="n">${SEASON}</th><th>Contract ends</th><th>Stage</th><th>${PREV} delivered</th><th>${SEASON} season</th><th>Health</th></tr></thead><tbody>${rows.map(p=>{const dn=p._dlNow.filter(d=>d.status==="Done").length;return `<tr class="click" data-id="${esc(p.id)}" tabindex="0"><td><strong>${esc(p.partner)}</strong></td><td>${esc(p.tier)}</td><td class="n">${num(p.value_2026)?money(num(p.value_2026)):"–"}</td><td class="n">${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</td><td>${esc(fmtY(p.contract_end))}</td><td>${esc(p.renewal_stage)}</td><td>${p._dl.length?`<div class="mini ${p._pct<.9?"low":""}" title="${p._done} of ${p._dl.length}"><i style="width:${(p._pct*100).toFixed(0)}%"></i></div><span class="note">${p._done}/${p._dl.length}${p._miss?` · ${p._miss} missed`:""}${p._cov.of?`<br>${p._cov.got}/${p._cov.of} with proof`:""}</span>`:"–"}</td><td>${p._dlNow.length?`${dn}/${p._dlNow.length} done`:p._needsSetup?`<span class="over">Not set up</span>`:"–"}${p._od?`<br><span class="over">${money(p._od)} overdue</span>`:""}</td><td>${hbadge(p._h)}</td></tr>`}).join("")}</tbody>`}
 function renderA(){const A=[...S.Activity].sort((a,b)=>pd(b.date)-pd(a.date)).slice(0,60);
  $("#alist").innerHTML=A.map(a=>{const isX=/^X/.test(a.partner_id);return `<button class="row" ${isX?"data-x":"data-id"}="${esc(a.partner_id)}" type="button"><span class="d">${esc(fmt(a.date))}</span><span><strong>${esc(nameOf(a.partner_id))}</strong> · ${esc(a.type)}${isX?" · prospect":""}<br>${esc(a.summary)} <span class="note">· ${esc(a.by)}</span></span></button>`}).join("")}
 
@@ -919,11 +948,59 @@ function renderD(){const ds=$("#ds"),seasons=[...new Set(S.Deliverables.map(d=>S
  const fdp=$("#fdp"),cp=fdp.value;fdp.innerHTML=`<option value="">Every partner</option>`+S.Partners.filter(p=>S.Deliverables.some(d=>d.partner_id===p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.partner)}</option>`).join("");fdp.value=cp;
  const se=ds.value,f=$("#fd").value,o=fo.value,pp=fdp.value,D=S.Deliverables.filter(d=>String(d.season)===se);
  const c=s=>D.filter(d=>d.status===s).length,overdue=D.filter(d=>d.status!=="Done"&&d.status!=="Missed"&&days(d.due_date)<0).length;
- $("#dk").innerHTML=kpi([[c("Done"),"delivered"],[D.length-c("Done")-c("Missed"),"still to deliver"],[se===SEASON?overdue:c("Missed"),se===SEASON?"past due date, not done":"missed","red"],[(D.filter(d=>d.status==="Done"&&d.proof_url).length)+"/"+c("Done"),"done items with proof"]]);
+ $("#dk").innerHTML=kpi([[c("Done"),"delivered"],[D.length-c("Done")-c("Missed"),"still to deliver"],[se===SEASON?overdue:c("Missed"),se===SEASON?"past due date, not done":"missed","red"],[cover(D).got+"/"+cover(D).of,"delivered items with proof"]]);
  const rows=D.filter(d=>(f==="open"?d.status!=="Done"&&d.status!=="Missed":!f||d.status===f)&&(!o||d.owner===o)&&(!pp||d.partner_id===pp)).sort((a,b)=>(pd(a.due_date)||0)-(pd(b.due_date)||0));
  let lastM="";const body=rows.map(d=>{const m=pd(d.due_date)?pd(d.due_date).toLocaleDateString("en-AU",{month:"long",year:"numeric"}):"No date";const hd=m!==lastM?`<tr class="mhead"><td colspan="7">${esc(m)}</td></tr>`:"";lastM=m;const n=days(d.due_date),late=d.status!=="Done"&&d.status!=="Missed"&&n<0;
-  return hd+`<tr><td>${esc(fmt(d.due_date))}${d.round?` · ${esc(d.round)}`:""}${late?`<br><span class="over">${when(n)}</span>`:""}</td><td><button type="button" class="lnk" data-id="${esc(d.partner_id)}"><strong>${esc(nameOf(d.partner_id))}</strong></button></td><td>${esc(d.deliverable)}</td><td>${esc(d.owner)}</td><td><select data-dst="${esc(d.id)}" aria-label="Status of ${esc(d.deliverable)}">${["Scheduled","Due","Done","Missed","Not started"].map(s=>`<option ${s===d.status?"selected":""}>${s}</option>`).join("")}</select></td><td>${/^https?:\/\//.test(d.proof_url)?`<a href="${esc(d.proof_url)}" target="_blank" rel="noopener">View</a> `:""}<input class="pf" data-dpf="${esc(d.id)}" value="${esc(d.proof_url)}" placeholder="Paste proof link" aria-label="Proof link for ${esc(d.deliverable)}"></td></tr>`}).join("");
+  return hd+`<tr><td>${esc(fmt(d.due_date))}${d.round?` · ${esc(d.round)}`:""}${late?`<br><span class="over">${when(n)}</span>`:""}</td><td><button type="button" class="lnk" data-id="${esc(d.partner_id)}"><strong>${esc(nameOf(d.partner_id))}</strong></button></td><td>${esc(d.deliverable)}</td><td>${esc(d.owner)}</td><td><select data-dst="${esc(d.id)}" aria-label="Status of ${esc(d.deliverable)}">${["Scheduled","Due","Done","Missed","Not started"].map(s=>`<option ${s===d.status?"selected":""}>${s}</option>`).join("")}</select></td><td>${/^https?:\/\//.test(d.proof_url)?`<a href="${esc(d.proof_url)}" target="_blank" rel="noopener">View</a> `:""}<input class="pf" data-dpf="${esc(d.id)}" value="${esc(d.proof_url)}" placeholder="Paste proof link" aria-label="Proof link for ${esc(d.deliverable)}">${d.proof_note?`<br><span class="note">${esc(d.proof_note)}</span>`:""}</td></tr>`}).join("");
  $("#dtable").innerHTML=`<thead><tr><th>Due</th><th>Partner</th><th>Deliverable</th><th>Owner</th><th>Status</th><th>Proof</th></tr></thead><tbody>${body||`<tr><td colspan="6">Nothing here.</td></tr>`}</tbody>`}
+
+/* Proof of delivery */
+const PF={v:"round",b:"",edit:""};
+// each item belongs to its round, or to the first round on or after its due date, so one checklist covers everything promised by that weekend
+function buckets(){const F=S.Fixtures.filter(f=>pd(f.date)).sort((a,b)=>pd(a.date)-pd(b.date)),B=F.map(f=>({k:f.round,d:f.date,name:`${f.round} · ${fmt(f.date)} · ${f.home_away}`,L:[]}));
+ const pre={k:"pre",d:F.length?addD(F[0].date,-7):"",name:"Before the season",L:[]},post={k:"post",d:"",name:"After the last round",L:[]};
+ for(const d of S.Deliverables.filter(d=>String(d.season)===SEASON)){const x=d.round&&B.find(b=>b.k===d.round),t=pd(d.due_date);
+  if(x)x.L.push(d);else if(!t||!B.length||t<=pd(pre.d))pre.L.push(d);else(B.find(b=>pd(b.d)>=t)||post).L.push(d)}
+ return[pre,...B,post].filter(b=>b.L.length)}
+function proofItem(d,showP){const done=d.status==="Done",ok=done&&(hasProof(d)||!needsProof(d)),form=PF.edit===d.id||!ok&&d.status!=="Missed",late=!done&&d.status!=="Missed"&&days(d.due_date)<0;
+ const meta=[done?`Delivered ${fmtY(d.done_date||d.due_date)}`:d.status==="Missed"?"Missed: a make-good is owed":`Due ${fmt(d.due_date)}`,d.round,d.owner,num(d.reach)?`reached ${num(d.reach).toLocaleString("en-AU")}`:"",d.proof_note].filter(Boolean).map(esc).join(" · ");
+ const st=d.status==="Missed"?'<span class="flag">Missed</span>':ok?'<span class="tag h-good">✓ Done</span>':done?'<span class="flag soft">Needs proof</span>':late?'<span class="flag">Overdue</span>':'<span class="tag">To do</span>';
+ return `<div class="pf-i"><div class="pf-h"><div>${showP?`<button type="button" class="lnk" data-id="${esc(d.partner_id)}"><strong>${esc(nameOf(d.partner_id))}</strong></button>: `:""}${esc(d.deliverable)}<div class="note">${meta}${isUrl(d.proof_url)?` · <a href="${esc(d.proof_url)}" target="_blank" rel="noopener" style="color:inherit">View proof</a>`:""}${!form?` · <button type="button" class="lnk" data-pfedit="${esc(d.id)}">Edit</button>`:""}</div></div>${st}</div>
+ ${form?`<form class="pf-f" data-pff="${esc(d.id)}" autocomplete="off"><label>Delivered on<input name="date" type="date" required max="${iso(today)}" value="${esc(d.done_date||iso(today))}"></label><label class="wide">Link to photo, post or email<input name="url" type="url" placeholder="https://" value="${esc(d.proof_url)}"></label><label>People reached<input name="reach" type="number" min="0" step="1" value="${esc(d.reach)}"></label><label>Note the partner sees<input name="note" maxlength="160" placeholder="e.g. 10 tickets used" value="${esc(d.proof_note)}"></label><span class="ac wide"><button type="submit" class="sbtn pri">${done?"Save":"Mark delivered"}</button>${done||d.status==="Missed"?"":`<button type="button" class="sbtn" data-pfmiss="${esc(d.id)}">Missed</button>`}</span></form>`:""}</div>`}
+function renderProof(){const typed={};for(const f of $$("#pfl form"))for(const i of f.querySelectorAll("input"))if(i.value!==i.defaultValue)(typed[f.dataset.pff]??={})[i.name]=i.value;
+ const now=S.Deliverables.filter(d=>String(d.season)===SEASON),was=S.Deliverables.filter(d=>String(d.season)===PREV),cn=cover(now),cw=cover(was),gaps=S.Deliverables.filter(noProof);
+ const late=now.filter(d=>d.status!=="Done"&&d.status!=="Missed"&&days(d.due_date)<0).length;
+ $("#pfk").innerHTML=kpi([[cw.of?Math.round(cw.got/cw.of*100)+"%":"–",`of ${PREV} delivered items have proof`],[cn.of?`${cn.got}/${cn.of}`:"–",`${SEASON} delivered items with proof`],[gaps.length,"delivered, no proof yet",gaps.length?"red":""],[late,"past due, not delivered",late?"red":""]]);
+ $("#pfv").innerHTML=[["round","Round checklist"],["need",`Delivered, no proof · ${gaps.length}`],["who","By partner"]].map(([k,t])=>`<button type="button" data-pfv="${k}" aria-pressed="${PF.v===k}">${t}</button>`).join("");
+ const ow=$("#pfo");if(ow.options.length===1)ow.insertAdjacentHTML("beforeend",OWNERS.filter(o=>o!=="Finance").map(o=>`<option>${o}</option>`).join(""));
+ const ps=$("#pfs"),cs=ps.value;ps.innerHTML=`<option value="">Both seasons</option>`+[SEASON,PREV].map(s=>`<option value="${s}">${s} season</option>`).join("");ps.value=cs;
+ const pp=$("#pfp"),cp=pp.value;pp.innerHTML=`<option value="">Every partner</option>`+S.Partners.filter(p=>p._dl.length||p._dlNow.length).map(p=>`<option value="${esc(p.id)}">${esc(p.partner)}</option>`).join("");pp.value=cp;
+ $("#pfb").hidden=PF.v!=="round";ps.hidden=PF.v!=="need";ow.hidden=pp.hidden=PF.v==="who";
+ const ok=d=>(!ow.value||d.owner===ow.value)&&(!pp.value||d.partner_id===pp.value),byName=(a,b)=>nameOf(a.partner_id).localeCompare(nameOf(b.partner_id))||(pd(a.due_date)||0)-(pd(b.due_date)||0);
+ if(PF.v==="round"){const B=buckets(),left=b=>b.L.filter(d=>d.status!=="Done"&&d.status!=="Missed"||noProof(d)).length;
+  // open on the latest round already played that still has something to record, otherwise the next one coming up
+  if(!B.some(b=>b.k===PF.b))PF.b=([...B].reverse().find(b=>b.d&&days(b.d)<=0&&left(b))||B.find(b=>left(b))||B[0]||{}).k||"";
+  $("#pfb").innerHTML=B.map(b=>`<option value="${esc(b.k)}">${esc(b.name)} · ${left(b)?left(b)+" to record":"all recorded"}</option>`).join("");$("#pfb").value=PF.b;
+  const L=(B.find(b=>b.k===PF.b)?.L||[]).filter(ok).sort(byName);
+  $("#pfl").innerHTML=L.length?`<p class="note">${L.filter(d=>d.status==="Done").length} of ${L.length} delivered. Items without a round sit with the first round on or after their due date.</p><div class="list">${L.map(d=>proofItem(d,1)).join("")}</div>`:`<p class="note">${B.length?"Nothing here for that owner or partner.":`No ${SEASON} deliverables yet. They appear when a signed partner's season is set up.`}</p>`}
+ else if(PF.v==="need"){const L=S.Deliverables.filter(d=>(noProof(d)||d.id===PF.edit)&&ok(d)&&(!ps.value||String(d.season)===ps.value)).sort(byName),ids=[...new Set(L.map(d=>d.partner_id))];
+  $("#pfl").innerHTML=`<p class="note">A link or a short note both count. Use a note for things without a photo, such as memberships issued.</p>`+(ids.map(id=>{const p=P_(id);return `<div class="wk-g"><h3><button type="button" class="lnk" data-id="${esc(id)}">${esc(nameOf(id))}</button>${p?` <span class="note" style="text-transform:none">${esc(p.renewal_stage)}</span>`:""}</h3><div class="list">${L.filter(d=>d.partner_id===id).map(d=>proofItem(d)).join("")}</div></div>`}).join("")||`<p class="note">Every delivered item here has proof.</p>`)}
+ else{const c=(x,se,id)=>x.of?`<div class="mini ${x.got/x.of<.9?"low":""}"><i style="width:${Math.round(x.got/x.of*100)}%"></i></div><span class="note">${x.got} of ${x.of}</span>${x.got<x.of?` <button type="button" class="lnk note" data-pfgo="${se}" data-pfwho="${esc(id)}">add ${x.of-x.got}</button>`:""}`:"–";
+  const r=p=>p._cov.of?p._cov.got/p._cov.of:2,L=S.Partners.filter(p=>p.renewal_stage!=="Lost"&&(p._dl.length||p._dlNow.length)).sort((a,b)=>r(a)-r(b)||num(b.value_2026)-num(a.value_2026));
+  $("#pfl").innerHTML=`<div class="scroll"><table><thead><tr><th>Partner</th><th>Renewal</th><th>Health</th><th>${PREV} proof</th><th>${SEASON} proof</th></tr></thead><tbody>${L.map(p=>`<tr><td><button type="button" class="lnk" data-id="${esc(p.id)}"><strong>${esc(p.partner)}</strong></button></td><td>${esc(p.renewal_stage)}</td><td>${hbadge(p._h)}</td><td>${c(p._cov,PREV,p.id)}</td><td>${c(p._covNow,SEASON,p.id)}</td></tr>`).join("")}</tbody></table></div>`}
+ // saving one item redraws the list, so put back anything half typed in the others
+ for(const id in typed){const f=$(`#pfl form[data-pff="${CSS.escape(id)}"]`);if(f&&id!==PF.saved)for(const k in typed[id])f.elements[k].value=typed[id][k]}PF.saved=""}
+document.addEventListener("click",async e=>{const t=e.target,v=t.closest("[data-pfv]"),g=t.closest("[data-pfgo]"),ed=t.closest("[data-pfedit]"),ms=t.closest("[data-pfmiss]");
+ if(v){PF.v=v.dataset.pfv;PF.edit="";renderProof()}
+ else if(g){closeP();PF.v="need";PF.edit="";$("#pfs").value=g.dataset.pfgo;$("#pfp").value=g.dataset.pfwho||"";$("#pfo").value="";renderProof();location.hash="#proof"}
+ else if(ed){PF.edit=ed.dataset.pfedit;renderProof();$(`#pfl form[data-pff="${CSS.escape(PF.edit)}"] input[name=url]`)?.focus()}
+ else if(ms){const d=S.Deliverables.find(o=>o.id===ms.dataset.pfmiss);ms.disabled=true;if(await patch("Deliverables",d,statusCh(d,"Missed"),"Marked missed")){PF.saved=d.id;refresh()}ms.disabled=false}});
+document.addEventListener("submit",async e=>{const f=e.target;if(!f.dataset.pff)return;const d=S.Deliverables.find(o=>o.id===f.dataset.pff),x=f.elements,u=x.url.value.trim(),b=f.querySelector("[type=submit]");
+ if(u&&!isUrl(u)){toast("Proof links need to start with https://");return}
+ if(OPS.live&&!["done_date","proof_note"].every(c=>HDR.Deliverables.includes(c))){toast("Add the columns done_date and proof_note to the end of the Deliverables tab first.");return}
+ const ch={status:"Done",done_date:x.date.value,proof_url:u,proof:u?"link":"",reach:x.reach.value===""?"":num(x.reach.value),proof_note:x.note.value.trim()};
+ b.disabled=true;if(await patch("Deliverables",d,ch,hasProof({...d,...ch})||!needsProof(d)?"Delivery and proof":"Delivery, proof still to come")){PF.saved=d.id;PF.edit="";refresh()}b.disabled=false});
+$("#pfb").addEventListener("input",e=>{PF.b=e.target.value;PF.edit="";renderProof()});["pfs","pfo","pfp"].forEach(i=>$("#"+i).addEventListener("input",renderProof));
 
 /* Invoices */
 function renderInv(){const V=S.Invoices,sum=L=>L.reduce((a,v)=>a+v._inc,0);
@@ -958,7 +1035,7 @@ function openP(id){const p=P_(id);if(!p)return;
  const acts=S.Activity.filter(a=>a.partner_id===id).sort((a,b)=>pd(b.date)-pd(a.date)),props=S.Proposals.filter(r=>r.partner_id===id);
  const dn=p._dlNow.filter(d=>d.status==="Done").length;
  showPanel(ph(p.partner,`${esc(p.tier)} partner · ${esc(p.industry)}`)+`<div class="pb">
- <div class="box"><h4>Renewal</h4><dl><dt>Stage</dt><dd>${esc(p.renewal_stage)}</dd><dt>Health</dt><dd>${hbadge(p._h)}${why(p)?`<br><span class="note">${esc(why(p))}</span>`:""}</dd><dt>${PREV} value</dt><dd>${num(p.value_2026)?money(num(p.value_2026)):"–"}</dd><dt>${SEASON} value</dt><dd>${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</dd><dt>Contract</dt><dd>${esc(fmtY(p.contract_start))} to ${esc(fmtY(p.contract_end))}</dd><dt>Owner</dt><dd>${esc(p.relationship_owner)}</dd><dt>Agreement</dt><dd>${/^https:\/\//.test(p.contract_url)?`<a href="${esc(p.contract_url)}" target="_blank" rel="noopener">Signed agreement</a>`:"<span class='note'>No link saved</span>"}</dd><dt>Last contact</dt><dd>${p.last_contact?`${esc(fmtY(p.last_contact))} (${p._since} days ago)`:"Never"}</dd></dl>
+ <div class="box"><h4>Renewal</h4><dl><dt>Stage</dt><dd>${esc(p.renewal_stage)}</dd><dt>Health</dt><dd>${hbadge(p._h)}${why(p)?`<br><span class="note">${esc(why(p))}</span>`:""}</dd><dt>Proof</dt><dd>${PREV}: ${coverTxt(p._cov)}${p._covNow.of?`<br>${SEASON}: ${coverTxt(p._covNow)}`:""}${p._cov.got<p._cov.of||p._covNow.got<p._covNow.of?`<br><button type="button" class="lnk" data-pfgo="${p._covNow.got<p._covNow.of?SEASON:PREV}" data-pfwho="${esc(p.id)}">Add what's missing</button>`:""}</dd><dt>${PREV} value</dt><dd>${num(p.value_2026)?money(num(p.value_2026)):"–"}</dd><dt>${SEASON} value</dt><dd>${num(p.value_2027_target)?money(num(p.value_2027_target)):"–"}</dd><dt>Contract</dt><dd>${esc(fmtY(p.contract_start))} to ${esc(fmtY(p.contract_end))}</dd><dt>Owner</dt><dd>${esc(p.relationship_owner)}</dd><dt>Agreement</dt><dd>${/^https:\/\//.test(p.contract_url)?`<a href="${esc(p.contract_url)}" target="_blank" rel="noopener">Signed agreement</a>`:"<span class='note'>No link saved</span>"}</dd><dt>Last contact</dt><dd>${p.last_contact?`${esc(fmtY(p.last_contact))} (${p._since} days ago)`:"Never"}</dd></dl>
  <div class="acts">${p._needsSetup?`<button class="btn" type="button" data-act="setup" data-k="${esc(p.id)}">Set up ${SEASON} season</button>`:""}<button class="btn btn3" type="button" data-act="report" data-k="${esc(p.id)}">${PREV} season report</button><button class="btn btn3" type="button" data-act="propfor" data-k="${esc(p.id)}">Build proposal</button></div></div>
  ${contactsBox(p)}
  ${emailBox(p)}
@@ -1070,7 +1147,7 @@ async function act(a,k,btn){
   const ch={status:"Sent",invoice_no:v.invoice_no||no,issued:iso(today),due:days(v.due)<14?addD(today,30):v.due};if(await batch("Invoice marked sent",[stepPatch("Invoices",v,ch),stepAdd("Activity",[logAct(v.partner_id,"Email",`Invoice ${ch.invoice_no} sent (${v.instalment}, ${money(v._inc)} inc GST)`)])]))refresh();return}
  if(a==="vpaid"){if(await patch("Invoices",v,{status:"Paid",paid_date:iso(today)},"Invoice marked paid"))refresh();return}
  if(a==="chase"){if(await batch("Chase logged",[stepPatch("Invoices",v,{notes:((v.notes?v.notes+"; ":"")+"Chased "+fmt(iso(today))).slice(0,200)}),stepAdd("Activity",[logAct(v.partner_id,"Email",`Chased overdue invoice ${v.invoice_no} (${money(v._inc)} inc GST)`)])]))refresh();return}
- if(a==="ddone"){const d=S.Deliverables.find(o=>o.id===k);if(await patch("Deliverables",d,{status:"Done"},"Deliverable done"))refresh();return}}
+ if(a==="ddone"){const d=S.Deliverables.find(o=>o.id===k);if(await patch("Deliverables",d,statusCh(d,"Done"),"Deliverable done"))refresh();return}}
 const pad3=n=>String(n).padStart(3,"0");
 async function markWon(k){const x=S.Prospects.find(o=>o.id===k);let p=x.partner_id&&P_(x.partner_id);const steps=[];
  if(!p){const id=nextId("Partners","P",2)();p={id,partner:x.business,tier:["Platinum","Gold","Bronze","Partner"].includes(x.package_interest)?x.package_interest:"Tailored",industry:x.industry,relationship_owner:x.owner||"Hugo Moyes",contact_name:x.contact_name,contact_email:x.contact_email,value_2026:"",value_2027_target:num(x.est_value),contract_start:"",contract_end:"",renewal_stage:"Renewed",last_contact:iso(today),next_action:"Set up season",next_action_date:iso(today),notes:`New partner for ${SEASON} (won from prospects)`,is_sample:""};steps.push(stepAdd("Partners",[p]))}
@@ -1097,7 +1174,7 @@ document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target
  if(f.id==="xadd"){const x={id:nextId("Prospects","X",2)(),business:$("#xa-b").value.trim(),industry:$("#xa-i").value.trim(),source:$("#xa-s").value,contact_name:$("#xa-c").value.trim(),contact_email:$("#xa-e").value.trim(),stage:"Identified",est_value:num($("#xa-v").value),package_interest:"",last_contact:"",next_action:$("#xa-n").value.trim(),next_action_date:$("#xa-d").value,owner:"Hugo Moyes",partner_id:"",notes:"",is_sample:"",suburb:$("#xa-sb").value.trim(),website:$("#xa-w").value.trim(),why_fit:$("#xa-y").value.trim(),pitch_angle:"",priority:$("#xa-p").value};x.package_interest=$("#xa-k").value;
   if(!x.business)return;b.disabled=true;if(await insert("Prospects",[x],"Prospect added")){f.reset();$("#xa-p").value="B";$("#xa-flag").textContent="";refresh()}b.disabled=false}});
 document.addEventListener("change",async e=>{const t=e.target;
- if(t.dataset.dst){const d=S.Deliverables.find(o=>o.id===t.dataset.dst);if(await patch("Deliverables",d,{status:t.value},"Deliverable"))refresh();return}
+ if(t.dataset.dst){const d=S.Deliverables.find(o=>o.id===t.dataset.dst);if(await patch("Deliverables",d,statusCh(d,t.value),"Deliverable"))refresh();return}
  if(t.dataset.dpf){const d=S.Deliverables.find(o=>o.id===t.dataset.dpf),u=t.value.trim();if(u&&!/^https?:\/\//.test(u)){toast("Proof links need to start with https://");return}
   if(await patch("Deliverables",d,{proof_url:u,proof:u?"link":d.proof},"Proof link"))refresh();return}
  if(t.dataset.pst){const r=S.Proposals.find(o=>o.id===t.dataset.pst);const v=t.value;if(["Sent","Signed"].includes(v)&&!r.approved_date&&!["Sent","Signed"].includes(r.status)){toast(`This proposal needs ${r.approval||"GM"} approval before it goes out. Mark it Approved first.`);t.value=r.status;return}await propStatus(r,v);return}});
@@ -1134,7 +1211,10 @@ function emailTpl(p){const f=n=>String(n||"").trim().split(" ")[0]||"Sir or Mada
  if(inv)T.push(["Invoice reminder",c,`Invoice ${inv.invoice_no||""} from Coburg Football Club`.replace("  "," "),`Dear ${f(c.name)},\n\nOur records show that invoice ${inv.invoice_no||"(number to follow)"} for ${money(inv._inc)} including GST, due on ${fmtY(inv.due)}, ${inv._eff==="Overdue"?"remains outstanding":"is due shortly"}.\n\nIf payment has already been made, please disregard this message. Otherwise, I would be grateful if it could be arranged at your earliest convenience. Please let me know if you require a copy of the invoice.${sig}`]);
  c=who(p,"Decision maker");
  if(miss.length)T.push(["Make-good offer",c,`Your ${PREV} partnership: items we owe you`,`Dear ${f(c.name)},\n\nIn reviewing ${poss(p.partner)} ${PREV} partnership, we identified the following item${miss.length>1?"s":""} that the club did not deliver as agreed:\n\n${miss.map(d=>"- "+d.deliverable).join("\n")}\n\nWe apologise for this. The club would like to make ${miss.length>1?"these":"this"} good in ${SEASON} at no cost to you, and I would welcome the chance to agree how best to do so.${sig}`]);
+ {const L=[...p._dlNow,...p._dl].filter(d=>d.status==="Done"&&needsProof(d)&&hasProof(d)),se=L.length&&L[0].season,M=L.filter(d=>d.season===se);
+  if(M.length)T.push(["Delivery update",c,`Your ${se} partnership: what we have delivered`,`Dear ${f(c.name)},\n\nPlease find below a summary of what the club has delivered for ${p.partner} as part of the ${se} partnership:\n\n${M.map(d=>"- "+proofLine(d)).join("\n")}\n\nThe same record is available in your partner portal. Please let me know if you would like copies of any photos or posts for your own use.${sig}`])}
  return T}
+const proofLine=d=>[d.deliverable,d.done_date?"delivered "+fmtY(d.done_date):"",num(d.reach)?"reached "+num(d.reach).toLocaleString("en-AU")+" people":"",d.proof_note,isUrl(d.proof_url)?d.proof_url:""].filter(Boolean).join(", ");
 function emailBox(p){const T=emailTpl(p);return `<div class="box"><h4>Email or call</h4><label>Email to send<select id="emt">${T.map((t,i)=>`<option value="${i}">${esc(t[0])} · to ${esc(t[1].name||"main contact")}</option>`).join("")}</select></label>
  <div class="acts"><button class="btn btn2" type="button" id="emgo">Open in my email</button><button class="btn btn3" type="button" id="emcp">Copy text</button>${p.contact_phone?`<a class="btn btn3" href="tel:${tel(p.contact_phone)}" data-call="1">Call ${esc(f1(p.contact_name))}</a>`:""}</div>
  <p class="note">Formal wording, signed from you. After you send or call, log it below.${OPS.CFG.links&&OPS.CFG.links.templates?` <a href="${esc(OPS.CFG.links.templates)}" target="_blank" rel="noopener">All sponsor templates</a>`:""}</p></div>`}
@@ -1223,6 +1303,8 @@ function renderReport(){$$("#rsub button").forEach(b=>b.setAttribute("aria-press
  const rp=$("#rp"),cur=rp.value;rp.innerHTML=S.Partners.filter(p=>S.Deliverables.some(d=>d.partner_id===p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.partner)}</option>`).join("");if(cur)rp.value=cur;
  const rs=$("#rs"),cs=rs.value,ss=[...new Set(S.Deliverables.map(d=>String(d.season)))].sort().reverse();rs.innerHTML=ss.map(s=>`<option>${s}</option>`).join("");rs.value=cs||PREV;
  rp.hidden=rs.hidden=RS.type!=="partner";$("#rmiss").parentElement.hidden=RS.type!=="partner";
+ const gap=RS.type==="partner"?S.Deliverables.filter(d=>d.partner_id===rp.value&&String(d.season)===rs.value&&noProof(d)).length:0;
+ $("#rgap").innerHTML=gap?`Before you send this: ${gap} delivered item${gap>1?"s have":" has"} no proof yet. <button type="button" class="lnk" data-pfgo="${esc(rs.value)}" data-pfwho="${esc(rp.value)}">Add ${gap>1?"them":"it"}</button>`:"";
  $("#rdocv").innerHTML=RS.type==="partner"?partnerReport(rp.value,rs.value):gmReport()}
 const dh=(t,s)=>`<div class="dh"><img src="${document.querySelector('.top img').src}" alt=""><div><h3>${t}</h3><p>${s}</p></div></div>`;
 function partnerReport(pid,se){const p=P_(pid);if(!p)return"";const D=S.Deliverables.filter(d=>d.partner_id===pid&&String(d.season)===se),done=D.filter(d=>d.status==="Done"),miss=D.filter(d=>d.status==="Missed"),showMiss=$("#rmiss").checked;
@@ -1232,7 +1314,7 @@ function partnerReport(pid,se){const p=P_(pid);if(!p)return"";const D=S.Delivera
  return dh(`Your ${se} season with the Lions`,`Partner report for ${esc(p.partner)}${p.contact_name?" · attention "+esc(p.contact_name):""}`)+`<div class="db">
  <p>Thank you for your support of Coburg Football Club in ${se}. The following summarises what your partnership delivered${done.length?`: ${done.length} of the ${D.length} items in your package`:""}.</p>
  <h4>The season at a glance</h4><div class="stats">${STATS.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>
- <h4>What we delivered for you</h4>${cats.map(c=>`<p style="margin:8px 0 2px"><strong>${esc(c)}</strong></p><ul>${done.filter(d=>d.category===c).map(d=>`<li>${esc(d.deliverable)}${/^https?:\/\//.test(d.proof_url)?` · <a href="${esc(d.proof_url)}">see it</a>`:""}</li>`).join("")}</ul>`).join("")||"<p>No delivered items recorded yet.</p>"}
+ <h4>What we delivered for you</h4>${cats.map(c=>`<p style="margin:8px 0 2px"><strong>${esc(c)}</strong></p><ul>${done.filter(d=>d.category===c).map(d=>`<li>${esc(d.deliverable)}${needsProof(d)?`${d.done_date?` · ${esc(fmtY(d.done_date))}`:""}${num(d.reach)?` · reached ${num(d.reach).toLocaleString("en-AU")} people`:""}${d.proof_note?` · ${esc(d.proof_note)}`:""}`:""}${isUrl(d.proof_url)?` · <a href="${esc(d.proof_url)}">see it</a>`:""}</li>`).join("")}</ul>`).join("")||"<p>No delivered items recorded yet.</p>"}
  ${showMiss&&miss.length?`<h4>Items to be made good</h4><p>The club did not deliver every item agreed. We apologise, and will make the following good in ${nextSeason} at no cost to you:</p><ul>${miss.map(d=>`<li class="bad">${esc(d.deliverable)}</li>`).join("")}</ul>`:""}
  <h4>Looking ahead to ${nextSeason}</h4><p>${renewed?`Thank you for renewing for ${nextSeason}. Your welcome pack and artwork request will follow shortly.`:`We would welcome the opportunity to continue the partnership in ${nextSeason}, and will be in touch shortly with renewal options. You are also welcome to reply to this report to begin that conversation.`}</p>
  <p><strong>Hugo Moyes</strong><br>Coburg Football Club<br>${esc(longDate(new Date()))}</p>
@@ -1251,7 +1333,7 @@ function gmReport(){const P=S.Partners,tgt=num(S.set[`revenue_target_${SEASON}`]
  <div class="stats"><div><b>${Math.round(sec/tgt*100)}%</b><span>of ${money(tgt)} ${SEASON} target signed</span></div><div><b>${money(pipe)}</b><span>still in play</span></div><div><b>${won}/${ntgt}</b><span>new partners won</span></div><div><b>${money(od.reduce((a,v)=>a+v._inc,0))}</b><span>invoices overdue</span></div></div>
  <h4>Revenue</h4><table><tbody>${row(`Signed for ${SEASON}`,money(sec))}${row("In negotiation",money(pipe))}${row(`At risk (${PREV} value)`,money(risk))}${row(`Lost from ${PREV}`,money(lost))}${row(`Gap to target if everything in play signs`,money(Math.max(0,tgt-sec-pipe)))}${row("Unsold inventory and naming rights at rate card",money(unsold))}</tbody></table>
  <h4>Cash</h4><table><tbody>${row(`Overdue (${od.length} invoices)`,money(od.reduce((a,v)=>a+v._inc,0)))}${row("Due in the next 90 days",money(n90.reduce((a,v)=>a+v._inc,0)))}</tbody></table>
- <h4>Delivery</h4><p>${PREV}: ${dDone} partner deliverables done, ${dMiss} missed (${Math.round(dDone/Math.max(1,dDone+dMiss)*100)}% delivery rate). Missed items are the main reason partners are flagged at risk.</p>
+ <h4>Delivery</h4><p>${PREV}: ${dDone} partner deliverables done, ${dMiss} missed (${Math.round(dDone/Math.max(1,dDone+dMiss)*100)}% delivery rate). Missed items are the main reason partners are flagged at risk. ${(c=>c.of?`Proof is saved for ${c.got} of the ${c.of} delivered items that need it.`:"")(cover(DP))}</p>
  <h4>Partners to watch</h4><ul>${R.map(p=>`<li><strong>${esc(p.partner)}</strong> (${esc(p.tier)}, ${money(num(p.value_2026))}): ${esc(why(p))}</li>`).join("")||"<li>None flagged.</li>"}</ul>
  <h4>This week</h4><ul>${T.map(t=>`<li>${esc(t.title)}: ${esc(t.sub)} (${t.n<0?"overdue":esc(fmt(t.d))})</li>`).join("")||"<li>Nothing due.</li>"}</ul>
  <p class="fine">Sample data: every partner and figure here is made up for a demo.</p></div>`}

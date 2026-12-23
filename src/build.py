@@ -35,6 +35,7 @@ AREAS = ["football", "womens", "commercial"]
 # "At risk", notes, values and next actions never leave the staff side.
 PORTAL_PARTNER_COLS = ["id", "partner", "tier", "contact_name", "contact_email", "contract_start", "contract_end", "renewal_stage", "is_sample"]
 PUBLIC_STAGE = {"Renewed": "Renewed", "Proposal sent": "Proposal sent", "Negotiating": "Proposal sent", "Meeting booked": "Meeting booked"}
+PORTAL_DELIVERABLE_COLS = ["id", "partner_id", "deliverable", "category", "season", "due_date", "status", "is_sample", "proof_url", "round", "reach", "done_date", "proof_note"]
 PORTAL_EVENT_COLS = ["id", "event", "date", "time", "venue", "rsvp_by", "description", "who", "allocation_rule", "is_sample"]
 
 
@@ -72,7 +73,7 @@ def portal_data(data):
     events = [{k: e.get(k, "") for k in PORTAL_EVENT_COLS} for e in objs(data["Events"]) if e.get("status") != "Cancelled"]
     return {
         "Partners": partners,
-        "Deliverables": mine("Deliverables"),
+        "Deliverables": [{k: r.get(k, "") for k in PORTAL_DELIVERABLE_COLS} for r in mine("Deliverables")],
         "Packages": objs(data["Packages"]),
         "Assets": mine("Assets"),
         "Events": events,
