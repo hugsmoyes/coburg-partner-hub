@@ -7,7 +7,7 @@
 Sources (all in src/):
   data.json    every tab of the shared spreadsheet, as rows (first row = column names). SAMPLE data.
   hub.html     the Ops Hub page (staff): navigation, Home, club map, sponsors, events, room hire, members, reports
-  areas/       one set of files per department added since: football, womens, commercial
+  areas/       one set of files per department added since: football, womens, commercial, club
   portal.html  the Partner Portal page (what a sponsor sees)
   crest.b64    the club crest as a data URI
   favicon.b64  a 64px square crest for the browser tab icon (favicon.png and apple-touch-icon.png sit at the root)
@@ -15,7 +15,7 @@ Sources (all in src/):
 The demo pages carry the sample data inside them and save nothing. The live version reads the
 Google Sheet named in the config file, which is kept outside this public repo:
   {"sheet": "<spreadsheet id>", "folder": "<Drive folder id>", "links": {"prospects": "<url>", "templates": "<url>"},
-   "footballSheet": "<optional: separate spreadsheet id for the football tabs, shared with fewer people>"}
+   "footballSheet": "<optional: separate spreadsheet id for the football tabs and other personal details, shared with fewer people>"}
 Keep the live page private; never publish it on the public site.
 """
 import json
@@ -29,7 +29,7 @@ DEMO = {"sheet": "", "folder": "", "links": {"datamodel": DATA_MODEL}}
 ANCHOR = "2026-12-17"  # the date the sample data was written for; pages move dates on by whole weeks from here
 
 # Departments kept in their own files: src/areas/<name>.html (sections), .css and .js. Add new departments here.
-AREAS = ["football", "womens", "commercial"]
+AREAS = ["football", "womens", "commercial", "club"]
 
 # What a sponsor may see. Renewal stages are reduced to the four the portal words differently;
 # "At risk", notes, values and next actions never leave the staff side.

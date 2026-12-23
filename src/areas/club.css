@@ -1,0 +1,10 @@
+/* ---- Match day, business network, people, facilities, community, planning ---- */
+.toast{pointer-events:none}.toast a,.toast button{pointer-events:auto}
+.ksub{font:700 18px "Roboto Condensed";text-transform:uppercase;margin:22px 0 8px}
+.form3 .kwide{grid-column:1/-1}
+td select{padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:36px;max-width:100%}
+.ty.Match,.ty.Fix,.ty.Report,.ty.Review{background:light-dark(#fde8e8,#3a1820)}.ty.Network{background:light-dark(#e8eef9,#1b2a48)}
+.ty.Check,.ty.Induct{background:light-dark(#fff3df,#3a2a12)}.ty.Repair,.ty.Booking{background:light-dark(#eceff3,#232c3d)}.ty.Community,.ty.Safety,.ty.Record{background:light-dark(#e8f5ec,#16301f)}
+@media print{body.printing-md main>*:not(#v-mdplan),body.printing-md #v-mdplan>*:not(#c-mdplan):not(h2),body.printing-md #c-mdplan>*:not(.krun){display:none!important}body.printing-md .krun td,body.printing-md .krun th{padding:3px 8px;font-size:13px}body.printing-md .krun select{min-height:0;font-size:13px;border:0;appearance:none;background:none;padding:0}}
+td .sbtn,td .flag{white-space:nowrap}[id^="c-"] .acts{margin-bottom:14px}[id^="c-"] .chips{margin-bottom:14px}
+@media(max-width:600px){td .flag{white-space:normal}}

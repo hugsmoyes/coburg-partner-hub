@@ -297,3 +297,33 @@ ClubJobs: `id, department, job, when, basis (Rule, Law, Published date, Club goa
 - PlayerSponsorships: `id, season, player_id, package, partner_id (blank for a person or business that isn't a partner), buyer_name, buyer_email, price_ex_gst, status (Offered, Agreed, Invoiced, Paid, Lost), date (of the last status change), profile_live, jumper_given, thanked (dates each promise was kept), notes, is_sample`. The only record of who sponsors a player. Offers hold a place until they are marked Lost.
 - Takings: `id, season, round (→ Matchday), merch_inc_gst, bar_inc_gst, canteen_inc_gst, stock_cost (ex GST), notes, is_sample`
 - MerchStock: `id, item, size, in_stock, reorder_at, sell_price_inc_gst, unit_cost (ex GST), supplier_id, is_sample`. Playing and training gear is in Gear, not here.
+
+## Match day, network, people, facilities, community and planning tabs
+
+Each list is described once in `LISTS` in `src/areas/club.js` (columns, choices, checks); the same form adds and edits all of them. In the live version People, Keys, MatchIssues, CommunityOrgs and WomensInterest belong in the restricted Sheet (`footballSheet`).
+
+| tab | what it holds | columns |
+|---|---|---|
+| MatchTaskTemplates | Standard jobs for a home game. `days_before` for jobs before the day, `mins` (minutes from the first bounce) for the run sheet | `id, days_before, mins, task, owner, is_sample` |
+| MatchTasks | The jobs for one game. A blank `mins` means a job before game day | `id, season, round, due_date, mins, task, owner, status, notes, is_sample` |
+| MatchStaffNeeds | Standard roster: role, how many, start and end in minutes from the first bounce, `check_needed` WWCC or RSA | `id, role, area, needed, start_mins, end_mins, check_needed, is_sample` |
+| Shifts | One row per place on the roster. `person_id` → People.id | `id, season, round, date, role, area, start_mins, end_mins, check_needed, person_id, status, notes, is_sample` |
+| MatchReviews | One per home game. `change_next` shows on the next game's plan. Crowd and takings come from Matchday and Takings | `id, season, round, date, weather, worked, didnt, change_next, sponsor_feedback, rating, written_by, is_sample` |
+| MatchIssues | Incidents and their fixes. No names or injury details. `council_told` is needed when emergency services came | `id, season, round, date, time, type, what, action_taken, severity, emergency_services, council_told, fix_needed, fix_owner, fix_due, status, is_sample` |
+| NetworkMembers | Business Network and Lions Den. `partner_id` when already a sponsor, `prospect_id` once moved to Prospects | `id, group, name, contact_name, contact_email, contact_phone, industry, joined, fee_ex_gst, status, paid_date, renewal_date, partner_id, prospect_id, could_sponsor, next_action, next_action_date, notes, is_sample` |
+| NetworkGuests | Who is invited to which event: → Events.id, NetworkMembers.id | `id, event_id, member_id, status, brought, is_sample` |
+| SponsorResults | What a sponsor told us the partnership did for them. Internal | `id, partner_id, season, date, type, what, amount, is_sample` |
+| People | Volunteers, staff and contractors outside football. Adults only. No card numbers, dates of birth, medical or bank details | `id, name, kind, area, phone, email, status, availability, wwcc_status, wwcc_expiry, club_linked, rsa_expiry, first_aid_expiry, induction_date, child_safety_date, notes, is_sample` |
+| FacilityJobs | Repairs and regular checks. With `repeat_days`, finishing one creates the next | `id, place, job, priority, reported, who_fixes, supplier_id, owner, due_date, status, cost, repeat_days, done_date, notes, is_sample` |
+| GroundBookings | Bookings that aren't an event, room hire, training or game | `id, date, start, end, place, who, purpose, status, notes, is_sample` |
+| Keys | Who holds what. Never codes or passwords | `id, item, kind, opens, person_id, issued_date, returned_date, status, notes, is_sample` |
+| FacilityContacts | Council and trades | `id, organisation, contact_for, contact_name, phone, email, hours, notes, is_sample` |
+| CommunityPrograms | `org_id` → CommunityOrgs.id, `partner_id` is the sponsor behind it. Can't be marked Delivered while `child_safe` is No | `id, program, type, org_id, date, start, owner, partner_id, people_planned, people_reached, players, child_safe, status, evidence_url, story, is_sample` |
+| CommunityOrgs | Schools, junior clubs, community groups, charities | `id, name, kind, suburb, contact_name, email, phone, status, last_contact, next_action, next_action_date, notes, is_sample` |
+| WomensSquad | Squad target by position | `id, position, needed, is_sample` |
+| WomensRoles | Coaches and staff to find. `candidate_id` → WomensInterest.id | `id, role, kind, needed_by, status, candidate_id, notes, is_sample` |
+| WomensBudget | Second season and VFLW entry season. The first season is WomensFunding | `id, stage, type, line, amount, status, notes, is_sample` |
+
+WomensInterest also has `position` and `level` at the end.
+
+Sponsor results prices delivered items from Blocks (the `RATE` list in `club.js`). Items without a price are listed, never guessed.
