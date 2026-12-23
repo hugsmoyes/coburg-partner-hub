@@ -873,7 +873,9 @@ function shift(raw){const sh=Math.floor(Math.round((today-pd(O.ANCHOR))/864e5)/7
 
 /* ---------- the Google Sheet ---------- */
 const colL=n=>{let s="";while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
-const val=p=>{if(typeof p==="string"){try{p=JSON.parse(p)}catch{}}return p};
+const val=p=>{if(typeof p==="string"){try{p=JSON.parse(p)}catch{}}return p&&p.content&&!Array.isArray(p.content)?p.content:p};
+// the connector types values in as a person would, so "0400100001" loses its zero and "+61 …" turns into a formula. A leading ' keeps text as text; plain numbers go in as numbers
+const cellIn=v=>v===undefined||v===null?"":typeof v==="string"&&v!==""&&!(/^-?(0|[1-9]\d*)(\.\d+)?$/.test(v)&&v.length<15)?"'"+v:v;
 // football, people, keys, incident and school contact tabs hold personal details, so they can live in their own Sheet shared with fewer people (config: footballSheet)
 const sheetFor=range=>CFG.footballSheet&&[...O.footy.TABS,...O.club.PRIVATE,"WomensInterest"].includes(String(range).split("!")[0])?CFG.footballSheet:O.SHEET;
 const call=async(tool,args)=>val((await O.mcp.callTool(O.SV,tool,{spreadsheetId:sheetFor(args.range),...args})).payload);
@@ -888,9 +890,9 @@ O.sheet={
   const cols=Object.keys(ch).map(k=>[h.indexOf(k),k]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]);
   if(!cols.length)throw{code:"tool_error",message:`the ${t} tab is missing the column for ${Object.keys(ch).join(", ")}`};
   for(let i=0;i<cols.length;){let j=i;while(j+1<cols.length&&cols[j+1][0]===cols[j][0]+1)j++;const g=cols.slice(i,j+1);
-   await call("update_values",{range:`${t}!${colL(g[0][0]+1)}${row}:${colL(g[g.length-1][0]+1)}${row}`,values:[g.map(([,k])=>ch[k]??"")]});i=j+1}},
+   await call("update_values",{range:`${t}!${colL(g[0][0]+1)}${row}:${colL(g[g.length-1][0]+1)}${row}`,values:[g.map(([,k])=>cellIn(ch[k]))]});i=j+1}},
  async append(t,objs){if(!objs.length)return;const h=O.HDR[t];if(!h||!h.length)throw{code:"tool_error",message:`the Sheet has no ${t} tab`};
-  await call("append_values",{range:`${t}!A1`,values:objs.map(o=>h.map(k=>o[k]??""))})}
+  await call("append_values",{range:`${t}!A1`,values:objs.map(o=>h.map(k=>cellIn(o[k])))})}
 };
 
 /* events edit their objects in place; this works out what changed since the last save and writes just that */
@@ -1079,14 +1081,31 @@ function setSrc(state,txt){$("#dot").style.background=state===true?"#5fd08e":sta
 O.load=(raw,live)=>{O.live=live;O.raw=raw;for(const k in O.HDR)delete O.HDR[k];for(const t in raw)O.HDR[t]=(raw[t][0]||[]).map(x=>String(x).trim());
  O.hub.load(raw);O.trade.load();O.ev.load();O.mem.load();O.footy.load();O.womens.load();O.club.load();O.evBase();document.querySelectorAll("[data-live]").forEach(e=>e.hidden=!live);$("#reset").hidden=live};
 const snapRaw=()=>shift(JSON.parse($("#snap").textContent));
-O.fetchLive=async()=>{if(!O.mcp)return;setSrc("wait","Reading the sheet…");const tabs=Object.keys(JSON.parse($("#snap").textContent));
- try{const res=await Promise.all(tabs.map(t=>call("get_values",{range:`${t}!A1:AD5000`}).catch(e=>{if(["Partners","Deliverables","Events"].includes(t))throw e;return{values:[]}})));
-  const raw={};tabs.forEach((t,i)=>raw[t]=(res[i]&&res[i].values)||[]);if(!raw.Partners.length)throw{code:"tool_error",message:"the Partners tab is empty"};
-  O.load(raw,true);route();setSrc(true,"Live from Google Sheet · "+new Date().toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}))}
- catch(e){if(!O.raw){O.load(snapRaw(),false);route()}setSrc(false,"Demo copy · "+O.errText(e))}};
+// read everything in about a dozen calls: one call per tab goes over Google's limit of 60 reads a minute
+const BIG=["Members","Payments","MemberContacts"],KEY=["Partners","Deliverables","Events"];
+async function readSheet(id,tabs,raw,missed){
+ const have=new Set(((await call("get_spreadsheet",{spreadsheetId:id,fields:["sheets.properties.title"]})).sheets||[]).map(s=>s.properties.title));
+ const want=tabs.filter(t=>have.has(t)),bulk=want.filter(t=>!BIG.includes(t)),jobs=[];missed.push(...tabs.filter(t=>!have.has(t)));
+ for(let i=0;i<bulk.length;i+=12){const g=bulk.slice(i,i+12);
+  jobs.push([g,async()=>{for(const s of (await call("get_spreadsheet",{spreadsheetId:id,ranges:g,fields:["sheets.properties.title","sheets.data.rowData.values.formattedValue"]})).sheets||[]){
+   const rows=((s.data&&s.data[0]&&s.data[0].rowData)||[]).map(x=>(x.values||[]).map(c=>c.formattedValue??""));
+   while(rows.length&&!rows[rows.length-1].some(v=>v!==""))rows.pop();raw[s.properties.title]=rows}}])}
+ for(const t of want.filter(t=>BIG.includes(t)))jobs.push([[t],async()=>{const r=await call("get_values",{spreadsheetId:id,range:`${t}!A1:AD9999`});raw[t]=(r&&r.values)||[]}]);
+ await Promise.all(jobs.map(async([g,f])=>{try{await f()}catch(e){if(e&&e.retryable){await new Promise(k=>setTimeout(k,e.retryAfterMs||1500));try{return await f()}catch(e2){e=e2}}if(g.some(t=>KEY.includes(t)))throw e;missed.push(...g)}}))}
+O.fetchLive=async()=>{if(!O.mcp)return;setSrc("wait","Reading the sheet…");const tabs=Object.keys(JSON.parse($("#snap").textContent)),raw={},missed=[];tabs.forEach(t=>raw[t]=[]);
+ try{const kept=tabs.filter(t=>sheetFor(t)!==O.SHEET);let shut=false;
+  await Promise.all([readSheet(O.SHEET,tabs.filter(t=>!kept.includes(t)),raw,missed),kept.length?readSheet(CFG.footballSheet,kept,raw,missed).catch(()=>{shut=true}):null]);
+  if(!raw.Partners.length)throw{code:"tool_error",message:"the Partners tab is empty"};
+  O.load(raw,true);route();const gap=[missed.length?`couldn't read ${missed.join(", ")}`:"",shut?"the restricted Sheet isn't open to you, so people's details are blank":""].filter(Boolean).join("; ");
+  setSrc(gap?"part":true,"Live from Google Sheet · "+new Date().toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})+(gap?" · "+gap:""))}
+ catch(e){if(!O.raw){O.load(snapRaw(),false);route()}setSrc(false,(O.live?"Not refreshed · ":"Demo copy · ")+O.errText(e))}};
+// a private page can't start a download or print by itself: ask for the download, and say so for printing
+O.saveFile=async(name,text)=>{if(O.SHEET&&window.claude){const d=await window.claude.use("downloads").catch(()=>null);if(d)try{await d.save({filename:name,data:new Blob([text],{type:"text/csv"})});return}catch{return O.toast("The file wasn't saved.")}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+if(O.SHEET&&window.claude)window.print=()=>O.toast("Printing isn't available in the private copy. Print this page from the public hub, or copy the text.");
 O.start=()=>{O.load(snapRaw(),false);O.toolkit();route();
  $("#reset").addEventListener("click",()=>location.reload());$("#refresh").addEventListener("click",()=>O.fetchLive());
- if(O.SHEET&&window.claude){setSrc("wait","Connecting to the live sheet…");window.claude.use("mcp").then(m=>{O.mcp=m;O.fetchLive()}).catch(()=>setSrc(false,"Demo copy · not connected to the live sheet"))}
+ if(O.SHEET&&window.claude){setSrc("wait","Connecting to the live sheet…");window.claude.use("mcp").then(m=>{if(!m)throw 0;O.mcp=m;return O.fetchLive()}).catch(()=>setSrc(false,"Demo copy · not connected to the live sheet"))}
  else setSrc(false,"Demo version")};
 return O})();
 
@@ -2140,7 +2159,7 @@ function openStep(id){const c=S.camp.find(x=>x.id===id)||S.MemberCampaign.find(x
  ${sent(c)?"":`<div class="acts"><button class="btn" type="button" data-msent="${esc(c.id)}">Mark sent to ${int(L.length)} members</button></div>`}</div>`;
  $("#drawer").classList.add("on");$("#drawer").dataset.mid="step";$("#dclose").focus()}
 const csvCell=v=>/[",\n]/.test(String(v??""))?`"${String(v).replace(/"/g,'""')}"`:String(v??"");
-function download(name,rows){const b=new Blob(["\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function download(name,rows){OPS.saveFile(name,"\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"))}
 const memRows=L=>[["first_name","last_name","email","mobile","suburb","postcode","last_type","member_since","seasons","status","marketing_opt_in"],...L.map(m=>[m.first_name,m.last_name,m.email,m.mobile,m.suburb,m.postcode,m._type,m.member_since,m._yrs,m._st,m.marketing_opt_in])];
 
 /* ---------- match day tickets ---------- */
@@ -3002,7 +3021,7 @@ document.addEventListener("click",async e=>{const t=e.target;if((t.id==="dclose"
  else if("krebuild"in d){weekTxt="";render("weekly")}
  else if("kread"in d){IM.txt=$("#kpaste").value;read()}
  else if("kcheck"in d)check();
- else if("kblank"in d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([IMP[UI.imp].cols.map(c=>cell(c[1])).join(",")+"\n"],{type:"text/csv"}));a.download=`coburg-${UI.imp.toLowerCase()}-import.csv`;a.click();URL.revokeObjectURL(a.href)}
+ else if("kblank"in d){OPS.saveFile(`coburg-${UI.imp.toLowerCase()}-import.csv`,IMP[UI.imp].cols.map(c=>cell(c[1])).join(",")+"\n")}
  else if("kimport"in d){const P=IM.plan;b.disabled=true;if(await save(`${P.add.reduce((a,x)=>a+x[1].length,0)} added, ${P.up.length} updated`,P.add.filter(x=>x[1].length),P.up)){IM={txt:"",file:"",map:{},plan:null};OPS.hub.refresh();render("import")}else b.disabled=false}});
 document.addEventListener("change",async e=>{const t=e.target,d=t.dataset;
  if(d.kset){const[T,id,k]=d.kset.split(":");await change(T,id,{[k]:t.value},"Update")}

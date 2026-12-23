@@ -335,7 +335,7 @@ document.addEventListener("click",async e=>{const t=e.target;if((t.id==="dclose"
  else if("krebuild"in d){weekTxt="";render("weekly")}
  else if("kread"in d){IM.txt=$("#kpaste").value;read()}
  else if("kcheck"in d)check();
- else if("kblank"in d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([IMP[UI.imp].cols.map(c=>cell(c[1])).join(",")+"\n"],{type:"text/csv"}));a.download=`coburg-${UI.imp.toLowerCase()}-import.csv`;a.click();URL.revokeObjectURL(a.href)}
+ else if("kblank"in d){OPS.saveFile(`coburg-${UI.imp.toLowerCase()}-import.csv`,IMP[UI.imp].cols.map(c=>cell(c[1])).join(",")+"\n")}
  else if("kimport"in d){const P=IM.plan;b.disabled=true;if(await save(`${P.add.reduce((a,x)=>a+x[1].length,0)} added, ${P.up.length} updated`,P.add.filter(x=>x[1].length),P.up)){IM={txt:"",file:"",map:{},plan:null};OPS.hub.refresh();render("import")}else b.disabled=false}});
 document.addEventListener("change",async e=>{const t=e.target,d=t.dataset;
  if(d.kset){const[T,id,k]=d.kset.split(":");await change(T,id,{[k]:t.value},"Update")}
